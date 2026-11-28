@@ -1,0 +1,359 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageSpread from "@/components/PageSpread.astro";
+import { nowMeta, shelfItems, type ShelfCategory } from "@/data/now";
+
+const siteURL = Astro.site ?? new URL("https://morax.dev");
+const description =
+    "What Morax is currently focused on, studying, watching, listening to, and building.";
+const updatedLabel = new Intl.DateTimeFormat("en", {
+    dateStyle: "long",
+    timeZone: "UTC",
+}).format(new Date(nowMeta.updated));
+
+const categories: { id: "all" | ShelfCategory; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "anime", label: "Anime" },
+    { id: "movies", label: "Movies" },
+    { id: "music", label: "Music" },
+    { id: "tech", label: "Tech" },
+];
+
+const countFor = (id: "all" | ShelfCategory) =>
+    id === "all"
+        ? shelfItems.length
+        : shelfItems.filter((item) => item.category === id).length;
+
+const nowJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Now | Morax",
+    url: new URL("/now/", siteURL).toString(),
+    description,
+    dateModified: nowMeta.updated,
+};
+---
+
+<Base title="Now | Morax" description={description} jsonLd={nowJsonLd}>
+    <div class="now-page">
+        <PageSpread>
+            <div class="now-intro">
+                <h1>Now</h1>
+                <p class="now-updated">
+                    Last updated{" "}
+                    <time datetime={nowMeta.updated}>{updatedLabel}</time>
+                </p>
+                <p>{nowMeta.summary}</p>
+                <ul class="now-focus">
+                    {nowMeta.focus.map((entry) => (
+                        <li>{entry}</li>
+                    ))}
+                </ul>
+            </div>
+
+            <aside slot="side" class="now-snapshot">
+                <h2>Snapshot</h2>
+                <dl class="now-stats">
+                    {nowMeta.quickStats.map((stat) => (
+                        <div>
+                            <dt>{stat.label}</dt>
+                            <dd>{stat.value}</dd>
+                        </div>
+                    ))}
+                </dl>
+                <p class="now-hint">
+                    Inspired by the{" "}
+                    <a
+                        href="https://nownownow.com/about"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        /now page movement
+                    </a>
+                    .
+                </p>
+            </aside>
+        </PageSpread>
+
+        <section
+            class="now-shelf card"
+            data-now-shelf
+            aria-labelledby="shelf-heading"
+        >
+            <header class="shelf-header">
+                <div>
+                    <h2 id="shelf-heading">Shelf</h2>
+                    <p class="shelf-subtitle">
+                        Anime, movies, music, and tech currently on my radar.
+                    </p>
+                </div>
+                <div
+                    class="shelf-filters"
+                    role="group"
+                    aria-label="Filter shelf by category"
+                >
+                    {categories.map((cat) => (
+                        <button
+                            type="button"
+                            class:list={[
+                                "shelf-filter",
+                                { active: cat.id === "all" },
+                            ]}
+                            data-shelf-filter={cat.id}
+                            aria-pressed={cat.id === "all" ? "true" : "false"}
+                        >
+                            <span>{cat.label}</span>
+                            <span class="filter-count">{countFor(cat.id)}</span>
+                        </button>
+                    ))}
+                </div>
+            </header>
+
+            <p
+                class="shelf-status"
+                data-shelf-status
+                role="status"
+                aria-live="polite"
+            >
+                Showing all {shelfItems.length} items
+            </p>
+
+            <ul class="shelf-grid">
+                {shelfItems.map((item) => {
+                    const isExternal = item.href?.startsWith("http");
+                    return (
+                        <li
+                            class="shelf-item"
+                            data-shelf-category={item.category}
+                        >
+                            <div class="shelf-item-top">
+                                <span class="shelf-badge">{item.category}</span>
+                                <span class="shelf-state">{item.status}</span>
+                            </div>
+                            <h3>{item.title}</h3>
+                            {(item.creator || item.rating) && (
+                                <p class="shelf-creator">
+                                    {item.creator}
+                                    {item.rating && (
+                                        <span class="shelf-rating">
+                                            {item.creator ? " • " : ""}
+                                            {item.rating}
+                                        </span>
+                                    )}
+                                </p>
+                            )}
+                            {item.note && <p class="shelf-note">{item.note}</p>}
+                            {item.href && (
+                                <a
+                                    class="shelf-link"
+                                    href={item.href}
+                                    target={isExternal ? "_blank" : undefined}
+                                    rel={
+                                        isExternal
+                                            ? "noopener noreferrer"
+                                            : undefined
+                                    }
+                                >
+                                    {item.hrefLabel ?? "Open"}
+                                    <span aria-hidden="true"> →</span>
+                                </a>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    </div>
+
+    <style is:inline>
+        .now-page {
+            display: grid;
+            gap: 0.75rem;
+        }
+        .now-updated {
+            color: color-mix(in srgb, var(--color) 45%, var(--muted-color));
+            font-size: 0.92rem;
+            margin-top: 0.25rem;
+        }
+        .now-focus {
+            margin: 1.15rem 0 0;
+            padding-inline-start: 1.25rem;
+            display: grid;
+            gap: 0.55rem;
+            line-height: 1.6;
+        }
+        .now-focus li::marker {
+            color: var(--primary-color);
+        }
+        .now-stats {
+            margin: 1rem 0 0;
+            display: grid;
+            gap: 0.75rem;
+        }
+        .now-stats > div {
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--secondary-background-color);
+        }
+        .now-stats dt {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: color-mix(in srgb, var(--color) 45%, var(--muted-color));
+        }
+        .now-stats dd {
+            margin: 0.2rem 0 0;
+            font-weight: 600;
+        }
+        .now-hint {
+            margin-top: 1.25rem;
+            font-size: 0.9rem;
+            color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+        }
+        .now-hint a {
+            color: inherit;
+            text-underline-offset: 0.2em;
+            text-decoration-color: var(--primary-color);
+        }
+        .now-shelf {
+            padding: clamp(1.25rem, 4vw, 2.5rem);
+        }
+        .shelf-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+        }
+        .shelf-header h2 {
+            margin: 0;
+            font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+        }
+        .shelf-subtitle {
+            margin: 0.35rem 0 0;
+            color: color-mix(in srgb, var(--color) 50%, var(--muted-color));
+        }
+        .shelf-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .shelf-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.8rem;
+            border: 1px solid var(--secondary-background-color);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--color);
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .shelf-filter:is(:hover, :focus-visible) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            outline: none;
+        }
+        .shelf-filter.active {
+            background: var(--secondary-background-color);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        .shelf-filter .filter-count {
+            font-size: 0.78rem;
+            opacity: 0.75;
+        }
+        .shelf-status {
+            margin: 1rem 0 0;
+            font-size: 0.85rem;
+            color: color-mix(in srgb, var(--color) 45%, var(--muted-color));
+        }
+        .shelf-grid {
+            list-style: none;
+            margin: 1rem 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+            gap: 0.85rem;
+        }
+        .shelf-item {
+            display: flex;
+            flex-direction: column;
+            padding: 1.1rem;
+            border-radius: calc(var(--border-rounded) - 0.25rem);
+            border: 1px solid var(--secondary-background-color);
+            background: var(--accent-color);
+        }
+        .shelf-item[hidden] {
+            display: none;
+        }
+        .shelf-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.8rem;
+        }
+        .shelf-badge {
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            background: var(--secondary-background-color);
+            color: var(--primary-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .shelf-state {
+            color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+            font-style: italic;
+        }
+        .shelf-item h3 {
+            margin: 0;
+            font-size: 1.15rem;
+        }
+        .shelf-creator {
+            margin: 0.25rem 0 0;
+            font-size: 0.88rem;
+            color: color-mix(in srgb, var(--color) 50%, var(--muted-color));
+        }
+        .shelf-rating {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        .shelf-note {
+            margin: 0.7rem 0 0;
+            line-height: 1.55;
+            flex: 1;
+        }
+        .shelf-link {
+            display: inline-block;
+            margin-top: 0.9rem;
+            color: inherit;
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-underline-offset: 0.2em;
+            text-decoration-color: var(--primary-color);
+        }
+        .shelf-link:is(:hover, :focus-visible) {
+            color: var(--primary-color);
+            text-decoration-color: currentColor;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .shelf-filter,
+            .shelf-item {
+                transition:
+                    border-color 160ms ease-out,
+                    color 160ms ease-out,
+                    background-color 160ms ease-out,
+                    transform 180ms ease-out;
+            }
+            .shelf-item:hover {
+                border-color: var(--primary-color);
+                transform: translateY(-2px);
+            }
+        }
+    </style>
+</Base>

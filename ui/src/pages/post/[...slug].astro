@@ -1,5 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
+import { API_URL } from "@/config";
 import { getCollection, render } from "astro:content";
 
 export async function getStaticPaths() {
@@ -71,6 +72,12 @@ const articleJsonLd = {
             <p class="post-deck">{post.data.description}</p>
             <div class="post-details">
                 <time datetime={published}>{dateLabel}</time>
+                <span
+                    class="post-visitors"
+                    data-post-slug={post.id}
+                    data-api-url={API_URL}
+                    hidden
+                ></span>
                 {post.data.tags.length > 0 && (
                     <ul aria-label="Post tags">
                         {post.data.tags.map((tag) => (

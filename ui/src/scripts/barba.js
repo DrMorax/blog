@@ -1,11 +1,20 @@
 import barba from "./barba.mjs";
 import { initGuestbook } from "./guestbook.js";
+import { initLightbox } from "./lightbox.js";
+import { initNowShelf } from "./now.js";
 import { initPostSections } from "./post-sections.js";
+import { initPostViews } from "./post-views.js";
+import { initReadingProgress } from "./reading-progress.js";
 
-let stopTrackingSections;
+let cleanups = [];
+
+function runCleanups() {
+  cleanups.forEach((fn) => fn?.());
+  cleanups = [];
+}
 
 barba.hooks.beforeLeave(({ current }) => {
-  stopTrackingSections?.();
+  runCleanups();
   current.container.setAttribute("data-leaving", "");
 });
 
@@ -17,8 +26,15 @@ barba.hooks.beforeEnter(({ current, next }) => {
 });
 
 barba.hooks.afterEnter(({ next }) => {
+  runCleanups();
   initGuestbook(next.container);
-  stopTrackingSections = initPostSections(next.container);
+  cleanups = [
+    initPostSections(next.container),
+    initReadingProgress(next.container),
+    initLightbox(next.container),
+    initPostViews(next.container),
+    initNowShelf(next.container),
+  ].filter(Boolean);
   const path = next.url.path.replace(/\/$/, "");
   document.querySelectorAll("nav a.link").forEach((link) => {
     link.classList.toggle("active", link.pathname.replace(/\/$/, "") === path);

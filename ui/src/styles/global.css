@@ -223,3 +223,27 @@ form .btn {
 form .btn:active {
     scale: 0.99;
 }
+
+/* Reading progress bar */
+.reading-progress {
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    height: 3px;
+    z-index: 50;
+    pointer-events: none;
+    background: var(--primary-color);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+}
+
+.reading-progress[data-active] {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .reading-progress {
+        transition: opacity 200ms ease-out;
+    }
+}

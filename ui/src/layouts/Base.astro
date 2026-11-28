@@ -105,6 +105,7 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
         <script src="../scripts/barba.js"></script>
     </head>
     <body data-barba="wrapper">
+        <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
         <header>
             <Navbar />
         </header>
@@ -127,6 +128,8 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
 </html>
 
 <script>
+    import { updateFavicon } from "@/scripts/favicon.js";
+
     // Theme stuff
     // --- Start ---
     const root = document.documentElement;
@@ -142,14 +145,65 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
         }
     }
 
-    document.getElementById("themeToggler")?.addEventListener("click", () => {
-        if (root.classList.contains("light")) {
-            root.classList.replace("light", "dark");
-            localStorage.setItem("theme", "dark");
-        } else {
-            root.classList.replace("dark", "light");
-            localStorage.setItem("theme", "light");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function switchWithRipple(
+        event: MouseEvent,
+        trigger: Element,
+        applyChange: () => void,
+    ) {
+        const startViewTransition = document.startViewTransition?.bind(document);
+        if (!startViewTransition || reducedMotion.matches) {
+            applyChange();
+            return;
         }
+
+        const hasPointerCoords = event.clientX !== 0 || event.clientY !== 0;
+        const rect = trigger.getBoundingClientRect();
+        const x = hasPointerCoords ? event.clientX : rect.left + rect.width / 2;
+        const y = hasPointerCoords ? event.clientY : rect.top + rect.height / 2;
+        const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y),
+        );
+
+        const transition = startViewTransition(() => {
+            applyChange();
+        });
+
+        transition.ready
+            .then(() => {
+                root.animate(
+                    {
+                        clipPath: [
+                            `circle(0px at ${x}px ${y}px)`,
+                            `circle(${endRadius}px at ${x}px ${y}px)`,
+                        ],
+                    },
+                    {
+                        duration: 480,
+                        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                        pseudoElement: "::view-transition-new(root)",
+                    },
+                );
+            })
+            .catch(() => {
+                // Ignore if an earlier transition was skipped by a rapid click.
+            });
+    }
+
+    const themeToggler = document.getElementById("themeToggler");
+    themeToggler?.addEventListener("click", (event) => {
+        switchWithRipple(event, themeToggler, () => {
+            if (root.classList.contains("light")) {
+                root.classList.replace("light", "dark");
+                localStorage.setItem("theme", "dark");
+            } else {
+                root.classList.replace("dark", "light");
+                localStorage.setItem("theme", "light");
+            }
+            updateFavicon();
+        });
     });
     // --- End ---
 
@@ -167,6 +221,8 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
         // banner.src = "/banners/hydro.jpg";
     }
 
+    updateFavicon();
+
     const paletteItems = document.querySelectorAll(".palettes li");
     const paletteClasses = [
         "anemo",
@@ -179,14 +235,19 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
     ];
 
     paletteItems.forEach((item) => {
-        item.addEventListener("click", () => {
-            const paletteValue = item.textContent.toLowerCase().trim();
-            paletteClasses.forEach((paletteClass) => {
-                root.classList.remove(paletteClass);
+        item.addEventListener("click", (event) => {
+            const paletteValue = (item.textContent ?? "").toLowerCase().trim();
+            if (!paletteValue || root.classList.contains(paletteValue)) return;
+
+            switchWithRipple(event as MouseEvent, item, () => {
+                paletteClasses.forEach((paletteClass) => {
+                    root.classList.remove(paletteClass);
+                });
+                root.classList.add(paletteValue);
+                // banner.src = `/banners/${paletteValue}.jpg`;
+                localStorage.setItem("palette", paletteValue);
+                updateFavicon();
             });
-            root.classList.add(paletteValue);
-            // banner.src = `/banners/${paletteValue}.jpg`;
-            localStorage.setItem("palette", paletteValue);
         });
     });
     // --- End ---
