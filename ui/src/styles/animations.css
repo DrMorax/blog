@@ -28,4 +28,193 @@
     ::view-transition-new(root) {
         z-index: 9999;
     }
+
+    @keyframes reaction-shake {
+        0%,
+        100% {
+            transform: translate3d(0, 0, 0);
+        }
+        20% {
+            transform: translate3d(-4px, 2px, 0);
+        }
+        40% {
+            transform: translate3d(4px, -2px, 0);
+        }
+        60% {
+            transform: translate3d(-3px, -1px, 0);
+        }
+        80% {
+            transform: translate3d(3px, 1px, 0);
+        }
+    }
+
+    @keyframes reaction-particle-rise {
+        0% {
+            opacity: 0;
+            transform: translate3d(0, 0, 0) scale(0.5);
+        }
+        20% {
+            opacity: 0.95;
+        }
+        100% {
+            opacity: 0;
+            transform: translate3d(var(--dx, 0px), var(--dy, -70px), 0)
+                scale(1.25);
+        }
+    }
+
+    @keyframes reaction-ring-expand {
+        0% {
+            opacity: 0.85;
+            transform: translate(-50%, -50%) scale(0.2);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(2.8);
+        }
+    }
+
+    @keyframes reaction-frost-fade {
+        0% {
+            opacity: 0;
+        }
+        20% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes reaction-glitch-flash {
+        0% {
+            filter: hue-rotate(0deg) contrast(1);
+        }
+        25% {
+            filter: hue-rotate(42deg) contrast(1.2);
+        }
+        50% {
+            filter: hue-rotate(-32deg) contrast(1.12);
+        }
+        100% {
+            filter: hue-rotate(0deg) contrast(1);
+        }
+    }
+
+    body[data-reaction-fx="overload"] {
+        animation: reaction-shake 260ms ease-out;
+    }
+
+    body[data-reaction-fx="glitch"] {
+        animation: reaction-glitch-flash 380ms steps(4, end);
+    }
+
+    .reaction-particle {
+        animation: reaction-particle-rise var(--dur, 850ms)
+            cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .reaction-ring {
+        animation: reaction-ring-expand 580ms cubic-bezier(0.22, 1, 0.36, 1)
+            forwards;
+    }
+
+    .reaction-frost {
+        animation: reaction-frost-fade 1250ms ease-out forwards;
+    }
+
+    .reaction-toast {
+        transition:
+            opacity 200ms ease-out,
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+/* Reaction toast & overlay base styles (safe under reduced motion) */
+.reaction-fx-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 95;
+}
+
+.reaction-frost {
+    position: absolute;
+    inset: 0;
+    border: 4px solid color-mix(in srgb, var(--cryo-primary) 55%, transparent);
+    box-shadow: inset 0 0 60px color-mix(in srgb, var(--cryo-primary) 32%, transparent);
+    backdrop-filter: blur(1.5px);
+}
+
+.reaction-ring {
+    position: absolute;
+    width: 9rem;
+    height: 9rem;
+    border-radius: 50%;
+    border: 2px solid var(--fx-color, var(--primary-color));
+    box-shadow: 0 0 24px color-mix(in srgb, var(--fx-color, var(--primary-color)) 50%, transparent);
+}
+
+.reaction-particle {
+    position: absolute;
+    width: var(--size, 0.65rem);
+    height: var(--size, 0.65rem);
+    border-radius: var(--radius, 50%);
+    background: var(--fx-color, var(--primary-color));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--fx-color, var(--primary-color)) 65%, transparent);
+}
+
+.reaction-particle.is-diamond {
+    border-radius: 2px;
+    rotate: 45deg;
+}
+
+.reaction-toast {
+    position: fixed;
+    inset-block-end: 1.15rem;
+    inset-inline-end: 1.15rem;
+    z-index: 100;
+    pointer-events: none;
+    max-width: min(21rem, calc(100vw - 2.3rem));
+    padding: 0.75rem 1rem;
+    border-radius: calc(var(--border-rounded) - 0.2rem);
+    border: 1px solid var(--primary-color);
+    background: color-mix(in srgb, var(--card-background-color) 92%, transparent);
+    color: var(--color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transform: translateY(0.65rem);
+}
+
+.reaction-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reaction-toast-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--primary-color);
+}
+
+.reaction-toast-badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: var(--secondary-background-color);
+    color: var(--primary-color);
+}
+
+.reaction-toast-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: color-mix(in srgb, var(--color) 65%, var(--muted-color));
 }

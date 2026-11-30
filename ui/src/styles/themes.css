@@ -70,6 +70,17 @@
     --cryo-dark-background: #001516;
     --cryo-dark-card: #0e1d1e;
 
+    /* Secret 8th palette: Abyss */
+    --abyss-primary: #7c3aed;
+    --abyss-secondary: #7c3aed2e;
+    --abyss-accent: #7c3aed18;
+
+    --abyss-dark-primary: #b794ff;
+    --abyss-dark-secondary: #b794ff33;
+    --abyss-dark-accent: #b794ff1a;
+    --abyss-dark-background: #06030d;
+    --abyss-dark-card: #110a20;
+
     /* Default: dark theme */
     --background-color: #0d0d0d;
     --card-background-color: #1a1a1a;
@@ -202,6 +213,40 @@ html.cryo.dark {
     --accent-color: var(--cryo-dark-accent);
     --background-color: var(--cryo-dark-background);
     --card-background-color: var(--cryo-dark-card);
+}
+
+html.abyss.light {
+    --primary-color: var(--abyss-primary);
+    --secondary-background-color: var(--abyss-secondary);
+    --accent-color: var(--abyss-accent);
+}
+html.abyss.dark {
+    --primary-color: var(--abyss-dark-primary);
+    --secondary-background-color: var(--abyss-dark-secondary);
+    --accent-color: var(--abyss-dark-accent);
+    --background-color: var(--abyss-dark-background);
+    --card-background-color: var(--abyss-dark-card);
+}
+
+/* Subtle CRT / void shimmer when Abyss is active */
+html.abyss.dark body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.22;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        color-mix(in srgb, var(--primary-color) 10%, transparent) 3px,
+        transparent 4px
+    );
+}
+
+html.abyss.dark :is(h1, h2, .logo) {
+    text-shadow: 0 0 14px color-mix(in srgb, var(--primary-color) 42%, transparent);
 }
 
 /* Light/dark visibility helpers */

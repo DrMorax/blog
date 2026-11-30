@@ -1,10 +1,12 @@
 import barba from "./barba.mjs";
 import { initGuestbook } from "./guestbook.js";
 import { initLightbox } from "./lightbox.js";
+import { initNotFoundToy } from "./not-found-toy.js";
 import { initNowShelf } from "./now.js";
 import { initPostSections } from "./post-sections.js";
 import { initPostViews } from "./post-views.js";
 import { initReadingProgress } from "./reading-progress.js";
+import { initNowStatusClock } from "./status-clock.js";
 
 let cleanups = [];
 
@@ -34,6 +36,8 @@ barba.hooks.afterEnter(({ next }) => {
     initLightbox(next.container),
     initPostViews(next.container),
     initNowShelf(next.container),
+    initNowStatusClock(next.container),
+    initNotFoundToy(next.container),
   ].filter(Boolean);
   const path = next.url.path.replace(/\/$/, "");
   document.querySelectorAll("nav a.link").forEach((link) => {

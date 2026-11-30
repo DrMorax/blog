@@ -6,13 +6,17 @@ import Menu from "./reusable/Menu.astro";
 <Menu>
     <fragment slot="content" class="menu card">
         <ul class="palettes">
-            <li>Anemo</li>
-            <li>Geo</li>
-            <li>Electro</li>
-            <li>Dendro</li>
-            <li>Hydro</li>
-            <li>Pyro</li>
-            <li>Cryo</li>
+            <li data-palette="anemo">Anemo</li>
+            <li data-palette="geo">Geo</li>
+            <li data-palette="electro">Electro</li>
+            <li data-palette="dendro">Dendro</li>
+            <li data-palette="hydro">Hydro</li>
+            <li data-palette="pyro">Pyro</li>
+            <li data-palette="cryo">Cryo</li>
+            <li data-palette="abyss" data-secret-palette hidden>
+                <span>Abyss</span>
+                <span class="secret-tag" aria-label="Secret palette">✦</span>
+            </li>
         </ul>
         <div id="themeToggler">
             <div class="dark-only">
@@ -27,6 +31,10 @@ import Menu from "./reusable/Menu.astro";
                     <p>Light</p>
                 </div>
             </div>
+        </div>
+        <div class="reaction-meter" aria-label="Discovered elemental reactions">
+            <span>Reactions</span>
+            <span class="reaction-count" data-reaction-progress>0/11</span>
         </div>
     </fragment>
 
@@ -43,7 +51,7 @@ import Menu from "./reusable/Menu.astro";
         top: 1.125rem;
         left: -7rem;
         flex-direction: column;
-        width: 10rem;
+        width: 10.5rem;
         background-color: var(--card-background-color);
     }
 
@@ -67,10 +75,18 @@ import Menu from "./reusable/Menu.astro";
     .palettes li {
         display: flex;
         align-items: center;
-        padding: 0.7rem 0.5rem;
+        padding: 0.65rem 0.5rem;
         user-select: none;
         border-radius: calc(var(--border-rounded) - 0.4rem);
         transition: all 0.15s;
+    }
+
+    .palettes li[hidden] {
+        display: none;
+    }
+
+    .palettes li.is-active {
+        background-color: var(--accent-color);
     }
 
     .palettes li:hover {
@@ -79,6 +95,12 @@ import Menu from "./reusable/Menu.astro";
 
     .palettes li:active {
         scale: 0.95;
+    }
+
+    .secret-tag {
+        margin-inline-start: auto;
+        font-size: 0.85rem;
+        color: var(--abyss-dark-primary);
     }
 
     .theme-icon {
@@ -92,37 +114,60 @@ import Menu from "./reusable/Menu.astro";
     .theme-icon p {
         font-size: 15px;
     }
+
+    .reaction-meter {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.45rem 0.55rem 0.2rem;
+        margin-top: 0.15rem;
+        border-top: 1px dashed var(--secondary-background-color);
+        font-size: 0.78rem;
+        color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+    }
+
+    .reaction-count {
+        color: var(--primary-color);
+        font-weight: 700;
+    }
 </style>
 
 <script>
-    document.querySelectorAll<HTMLLIElement>(".palettes li").forEach((li) => {
-        const color = `var(--${li.innerHTML.toLowerCase()}-primary)`;
-        const background = `var(--${li.innerHTML.toLowerCase()}-secondary)`;
-        const accent = `var(--${li.innerHTML.toLowerCase()}-accent)`;
+    document
+        .querySelectorAll<HTMLLIElement>(".palettes li[data-palette]")
+        .forEach((li) => {
+            const palette = li.getAttribute("data-palette");
+            if (!palette) return;
 
-        const bar = document.createElement("span");
-        bar.style.display = "inline-block";
-        bar.style.width = "0.5rem";
-        bar.style.height = "1.5rem";
-        bar.style.backgroundColor = color;
-        bar.style.marginRight = "1.5rem";
-        li.prepend(bar);
+            const color = `var(--${palette}-primary)`;
+            const background = `var(--${palette}-secondary)`;
+            const accent = `var(--${palette}-accent)`;
 
-        li.addEventListener(
-            "mouseenter",
-            () => (li.style.backgroundColor = background),
-        );
-        li.addEventListener(
-            "mouseleave",
-            () => (li.style.backgroundColor = ""),
-        );
-        li.addEventListener(
-            "mousedown",
-            () => (li.style.backgroundColor = accent),
-        );
-        li.addEventListener(
-            "mouseup",
-            () => (li.style.backgroundColor = background),
-        );
-    });
+            const bar = document.createElement("span");
+            bar.style.display = "inline-block";
+            bar.style.width = "0.5rem";
+            bar.style.height = "1.4rem";
+            bar.style.borderRadius = "2px";
+            bar.style.backgroundColor = color;
+            bar.style.marginInlineEnd = "1.2rem";
+            bar.style.flexShrink = "0";
+            li.prepend(bar);
+
+            li.addEventListener(
+                "mouseenter",
+                () => (li.style.backgroundColor = background),
+            );
+            li.addEventListener(
+                "mouseleave",
+                () => (li.style.backgroundColor = ""),
+            );
+            li.addEventListener(
+                "mousedown",
+                () => (li.style.backgroundColor = accent),
+            );
+            li.addEventListener(
+                "mouseup",
+                () => (li.style.backgroundColor = background),
+            );
+        });
 </script>

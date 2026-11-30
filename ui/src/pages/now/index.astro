@@ -53,6 +53,23 @@ const nowJsonLd = {
 
             <aside slot="side" class="now-snapshot">
                 <h2>Snapshot</h2>
+                <div
+                    class="now-live-clock"
+                    data-morax-clock
+                    data-clock-state="asleep"
+                >
+                    <div class="now-clock-top">
+                        <span class="now-clock-dot" aria-hidden="true"></span>
+                        <span class="now-clock-label">Iraq time</span>
+                        <time class="now-clock-time" data-clock-time>
+                            --:--
+                        </time>
+                        <span class="now-clock-tz" data-clock-tz>UTC+3</span>
+                    </div>
+                    <p class="now-clock-status" data-clock-status>
+                        Probably sleeping
+                    </p>
+                </div>
                 <dl class="now-stats">
                     {nowMeta.quickStats.map((stat) => (
                         <div>
@@ -184,6 +201,56 @@ const nowJsonLd = {
         }
         .now-focus li::marker {
             color: var(--primary-color);
+        }
+        .now-live-clock {
+            margin-top: 0.9rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: calc(var(--border-rounded) - 0.35rem);
+            border: 1px solid var(--secondary-background-color);
+            background: var(--accent-color);
+        }
+        .now-clock-top {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.84rem;
+        }
+        .now-clock-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: var(--primary-color);
+            box-shadow: 0 0 8px
+                color-mix(in srgb, var(--primary-color) 70%, transparent);
+            flex-shrink: 0;
+        }
+        .now-live-clock[data-clock-state="asleep"] .now-clock-dot {
+            background: var(--muted-color);
+            box-shadow: none;
+            opacity: 0.65;
+        }
+        .now-clock-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+        }
+        .now-clock-time {
+            margin-inline-start: auto;
+            font-family: var(--font-heading);
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .now-clock-tz {
+            font-size: 0.74rem;
+            color: color-mix(in srgb, var(--color) 45%, var(--muted-color));
+        }
+        .now-clock-status {
+            margin: 0.4rem 0 0;
+            font-size: 0.9rem;
+            font-style: italic;
+            color: color-mix(in srgb, var(--color) 75%, var(--muted-color));
         }
         .now-stats {
             margin: 1rem 0 0;

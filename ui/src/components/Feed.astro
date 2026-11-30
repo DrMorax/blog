@@ -23,9 +23,9 @@ const processedPosts = publishedPosts.map((post) => {
     <h1 class="feed-sr-only">{heading}</h1>
     {
         processedPosts.map((post, index) => (
-            <div class="card post onload-animation">
+            <article class="card post onload-animation">
                 <div class="content">
-                    <div>
+                    <div class="post-head">
                         <a
                             class="ghost link heading"
                             href={`/post/${post.id}`}
@@ -34,15 +34,15 @@ const processedPosts = publishedPosts.map((post) => {
                         </a>
                         <PostMeta post={post} />
                     </div>
-                    <div>
-                        <p>{post.data.description}</p>
-                        <p style="color: var(--muted-color);">
+                    <div class="post-body">
+                        <p class="post-description">{post.data.description}</p>
+                        <p class="post-stats">
                             {post.wordCount} words • {post.readingTime}{" "}
-                            minute(s)
+                            {post.readingTime === 1 ? "minute" : "minutes"}
                         </p>
                     </div>
                 </div>
-                <a href={`/post/${post.id}`}>
+                <a class="cover-link" href={`/post/${post.id}`}>
                     <div class="cover">
                         <img
                             src={`/blog/${post.id}/cover.jpg`}
@@ -52,7 +52,7 @@ const processedPosts = publishedPosts.map((post) => {
                         />
                     </div>
                 </a>
-            </div>
+            </article>
         ))
     }
 </div>
@@ -67,39 +67,6 @@ const processedPosts = publishedPosts.map((post) => {
         margin: 0;
     }
 
-    .posts-wrapper .post .content h2 {
-        font-size: 2em;
-    }
-
-    @media (max-width: 50rem) {
-        .posts-wrapper .post .content h2 {
-            font-size: 1.6rem;
-        }
-    }
-
-    @media (min-width: 64rem) {
-        .posts-wrapper .post .content h2::before {
-            content: ".";
-            position: absolute;
-            padding: 0;
-            left: -0.75rem;
-            top: 0.7rem;
-            font-size: 1rem;
-            font-weight: 100;
-            border-radius: 1rem;
-            background-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-
-        .posts-wrapper .post .content {
-            padding: 1rem 1.75rem;
-        }
-
-        .posts-wrapper .post img {
-            height: 14.5rem;
-        }
-    }
-
     .posts-wrapper {
         display: flex;
         flex-direction: column;
@@ -107,69 +74,138 @@ const processedPosts = publishedPosts.map((post) => {
     }
 
     .posts-wrapper .post {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(19rem, 38%, 27rem);
+        align-items: stretch;
+        padding: 0;
+        overflow: hidden;
     }
 
     .posts-wrapper .post .content {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        height: 12rem;
-        padding: 0.5rem;
+        gap: 1.35rem;
+        min-width: 0;
+        padding: 1.5rem 1.75rem;
     }
 
-    .heading {
+    .posts-wrapper .post .post-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    .posts-wrapper .post .heading {
         position: relative;
+        display: inline-block;
+        align-self: flex-start;
+        padding: 0.15rem 0.4rem;
+        margin-inline-start: -0.4rem;
+        border-radius: calc(var(--border-rounded) - 0.45rem);
+    }
+
+    .posts-wrapper .post .content h2 {
+        position: relative;
+        margin: 0;
+        font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+        line-height: 1.2;
+    }
+
+    .posts-wrapper .post .meta {
+        margin: 0;
+        gap: 0.55rem 0.85rem;
+    }
+
+    .posts-wrapper .post .post-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .posts-wrapper .post .post-description {
+        margin: 0;
+        line-height: 1.6;
+        max-width: 58ch;
+        color: color-mix(in srgb, var(--color) 86%, var(--muted-color));
+    }
+
+    .posts-wrapper .post .post-stats {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--muted-color);
+    }
+
+    .posts-wrapper .post .cover-link {
+        display: block;
+        height: 100%;
+        overflow: hidden;
     }
 
     .posts-wrapper .post .cover {
-        position: relative;
-        right: 26.8rem;
+        width: 100%;
+        height: 100%;
+        min-height: 15rem;
     }
 
     .posts-wrapper .post img {
-        position: absolute;
-        top: -0.75rem;
-        left: 1.75rem;
-        height: 14.5rem;
-        border-radius: var(--border-rounded);
-        border-top-left-radius: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
         clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 12% 100%);
         filter: grayscale(1);
-        transition: filter 0.2s;
     }
 
-    .posts-wrapper .post img:hover {
+    .posts-wrapper .post .cover-link:is(:hover, :focus-visible) img {
         filter: grayscale(0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .posts-wrapper .post img {
+            transition: filter 200ms ease-out;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .posts-wrapper .post .content {
+            padding: 1.75rem 2.25rem;
+        }
+
+        .posts-wrapper .post .content h2::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: -1rem;
+            top: 0.42em;
+            width: 0.28rem;
+            height: 1.1rem;
+            border-radius: 999px;
+            background-color: var(--primary-color);
+        }
     }
 
     @media (max-width: 56rem) {
         .posts-wrapper .post {
-            flex-direction: column-reverse;
-            width: 80vw;
-            @media (max-width: 32rem) {
-                width: auto;
-            }
-            margin-inline: auto;
-            border-radius: var(--border-rounded);
-            overflow: hidden;
+            grid-template-columns: minmax(0, 1fr);
         }
 
-        .posts-wrapper .post .content {
-            height: auto;
-            padding-bottom: 0;
+        .posts-wrapper .post .cover-link {
+            order: -1;
+        }
+
+        .posts-wrapper .post .cover {
+            min-height: 0;
+            aspect-ratio: 16 / 9;
         }
 
         .posts-wrapper .post img {
-            position: relative;
-            bottom: -1rem;
-            left: 26rem;
-            width: calc(100% + 1.55rem);
-            height: auto;
             clip-path: none;
             filter: none;
+        }
+
+        .posts-wrapper .post .content {
+            padding: 1.25rem 1.35rem 1.4rem;
+            gap: 1rem;
         }
     }
 </style>
