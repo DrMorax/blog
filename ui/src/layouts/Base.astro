@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Navbar from "@/components/Navbar.astro";
 import Footer from "@/components/Footer.astro";
+import QuakeTerminal from "@/components/QuakeTerminal.astro";
 
 import "@/styles/global.css";
 import "@/styles/themes.css";
@@ -124,6 +125,7 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
             </div>
         </main>
         <Footer />
+        <QuakeTerminal />
         <div id="reaction-fx" class="reaction-fx-layer" aria-hidden="true"></div>
         <div
             id="reaction-toast"
@@ -145,8 +147,10 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
     import { initThemeEngine } from "@/scripts/theme-engine.js";
     import { initElementalCensus } from "@/scripts/census.js";
     import { initGlobalStatusClock } from "@/scripts/status-clock.js";
+    import { initQuakeTerminal } from "@/scripts/quake-terminal.js";
 
     initThemeEngine();
     initElementalCensus();
     initGlobalStatusClock();
+    initQuakeTerminal();
 </script>

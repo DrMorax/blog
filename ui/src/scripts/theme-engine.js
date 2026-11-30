@@ -109,6 +109,8 @@ const SECRET_WORDS = ["abyss", "hacktheplanet"];
 let toastTimer = null;
 let fxBodyTimer = null;
 let initialized = false;
+let applyPaletteRef = null;
+let applyModeRef = null;
 
 function capitalize(word) {
   return word.charAt(0).toUpperCase() + word.slice(1);
@@ -139,6 +141,50 @@ export function isAbyssUnlocked() {
 export function getActivePalette() {
   const root = document.documentElement;
   return ALL_PALETTES.find((p) => root.classList.contains(p)) || "hydro";
+}
+
+export function getActiveMode() {
+  return document.documentElement.classList.contains("light") ? "light" : "dark";
+}
+
+const REACTION_CATALOG = [
+  { id: "vaporize", name: "Vaporize", formula: "Hydro + Pyro" },
+  { id: "melt", name: "Melt", formula: "Cryo + Pyro" },
+  { id: "freeze", name: "Freeze", formula: "Cryo + Hydro" },
+  { id: "overload", name: "Overload", formula: "Electro + Pyro" },
+  { id: "electro-charged", name: "Electro-Charged", formula: "Electro + Hydro" },
+  { id: "superconduct", name: "Superconduct", formula: "Cryo + Electro" },
+  { id: "swirl", name: "Swirl", formula: "Anemo + Pyro/Hydro/Electro/Cryo" },
+  { id: "crystallize", name: "Crystallize", formula: "Geo + Pyro/Hydro/Electro/Cryo" },
+  { id: "burning", name: "Burning", formula: "Dendro + Pyro" },
+  { id: "bloom", name: "Bloom", formula: "Dendro + Hydro" },
+  { id: "quicken", name: "Quicken", formula: "Dendro + Electro" },
+];
+
+export function getReactionCodex() {
+  const discovered = getDiscoveredReactions();
+  const entries = REACTION_CATALOG.map((item) => ({
+    ...item,
+    discovered: discovered.has(item.id),
+  }));
+  const count = entries.filter((e) => e.discovered).length;
+  return {
+    count,
+    total: REACTION_CATALOG.length,
+    abyssUnlocked: isAbyssUnlocked(),
+    abyssReaction: discovered.has("abyssal-corrosion"),
+    entries,
+  };
+}
+
+export function setPalette(palette, opts = {}) {
+  if (!applyPaletteRef) return false;
+  return applyPaletteRef(palette, opts);
+}
+
+export function setMode(mode) {
+  if (!applyModeRef) return false;
+  return applyModeRef(mode);
 }
 
 function lookupReaction(prev, next) {
@@ -415,9 +461,12 @@ export function initThemeEngine() {
   }
 
   function applyPalette(nextPalette, { event = null, trigger = null, silent = false } = {}) {
-    if (!ALL_PALETTES.includes(nextPalette)) return;
+    if (!ALL_PALETTES.includes(nextPalette)) return false;
+    if (nextPalette === SECRET_PALETTE && !isAbyssUnlocked() && !silent) {
+      return false;
+    }
     const prevPalette = getActivePalette();
-    if (prevPalette === nextPalette) return;
+    if (prevPalette === nextPalette) return false;
 
     const origin =
       event && (event.clientX !== 0 || event.clientY !== 0)
@@ -466,7 +515,33 @@ export function initThemeEngine() {
         setTimeout(() => unlockAbyss("All 11 reactions mastered"), 950);
       }
     }
+
+    return true;
   }
+
+  function applyMode(nextMode, { event = null, trigger = null } = {}) {
+    const current = getActiveMode();
+    const targetMode =
+      nextMode === "toggle"
+        ? current === "light"
+          ? "dark"
+          : "light"
+        : nextMode;
+    if (targetMode !== "light" && targetMode !== "dark") return false;
+    if (targetMode === current) return false;
+
+    switchWithRipple(event, trigger, reducedMotion, () => {
+      root.classList.remove("light", "dark");
+      root.classList.add(targetMode);
+      localStorage.setItem(STORAGE_KEYS.theme, targetMode);
+      updateFavicon();
+    });
+    emitChange(getActivePalette(), getActivePalette());
+    return true;
+  }
+
+  applyPaletteRef = applyPalette;
+  applyModeRef = applyMode;
 
   function unlockAbyss(reason = "Easter egg triggered") {
     const already = isAbyssUnlocked();
@@ -489,17 +564,7 @@ export function initThemeEngine() {
   // Light/dark toggle
   const themeToggler = document.getElementById("themeToggler");
   themeToggler?.addEventListener("click", (event) => {
-    switchWithRipple(event, themeToggler, reducedMotion, () => {
-      if (root.classList.contains("light")) {
-        root.classList.replace("light", "dark");
-        localStorage.setItem(STORAGE_KEYS.theme, "dark");
-      } else {
-        root.classList.replace("dark", "light");
-        localStorage.setItem(STORAGE_KEYS.theme, "light");
-      }
-      updateFavicon();
-    });
-    emitChange(getActivePalette(), getActivePalette());
+    applyMode("toggle", { event, trigger: themeToggler });
   });
 
   // Palette list clicks
