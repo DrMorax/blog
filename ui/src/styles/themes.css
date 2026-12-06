@@ -1,20 +1,20 @@
 :root {
-    /* Element palette primaries (swatches also referenced by UI/scripts) */
-    --anemo-primary: #1ae4b2;
-    --geo-primary: #deac49;
-    --electro-primary: #ee34ff;
-    --dendro-primary: #27ed27;
-    --hydro-primary: #0c8af9;
-    --pyro-primary: #ff0000;
-    --cryo-primary: #29e1ee;
+    /* Genshin Impact elemental primaries (light-mode & UI swatches) */
+    --anemo-primary: #2e9682;
+    --geo-primary: #b87e14;
+    --electro-primary: #8c57c4;
+    --dendro-primary: #658c14;
+    --hydro-primary: #1b85cf;
+    --pyro-primary: #d94f23;
+    --cryo-primary: #4490aa;
 
     /* Secret 8th palette: Abyss */
-    --abyss-primary: #7c3aed;
-    --abyss-dark-primary: #b794ff;
+    --abyss-primary: #5c35cc;
+    --abyss-dark-primary: #9b7cff;
 
     /* Active palette defaults (hydro) */
     --palette-light: var(--hydro-primary);
-    --palette-dark: #3094eb;
+    --palette-dark: #4cc2f1;
 
     /* Derived palette tokens */
     --primary-color: var(--palette-dark);
@@ -26,11 +26,11 @@
     --accent-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
 
     /* Default: dark theme */
-    --background-color: color-mix(in srgb, var(--palette-light) 6%, #000000);
+    --background-color: color-mix(in srgb, var(--primary-color) 6%, #000000);
     --card-background-color: color-mix(
         in srgb,
-        var(--palette-light) 6%,
-        #0c0c0c
+        var(--primary-color) 7%,
+        #0b0b0b
     );
     --muted-color: #bcbcbc;
     --muted-background-color: #444444;
@@ -66,34 +66,34 @@ html.light {
     background-color: var(--card-background-color);
 }
 
-/* Palettes: each element only selects its light & dark primary pair */
+/* Palettes: official Genshin elemental icon colors on dark, contrast-tuned on light */
 html.anemo {
     --palette-light: var(--anemo-primary);
-    --palette-dark: #3bec9c;
+    --palette-dark: #74c2a8;
 }
 html.geo {
     --palette-light: var(--geo-primary);
-    --palette-dark: #d4a340;
+    --palette-dark: #fab632;
 }
 html.electro {
     --palette-light: var(--electro-primary);
-    --palette-dark: #e162ed;
+    --palette-dark: #af8ec1;
 }
 html.dendro {
     --palette-light: var(--dendro-primary);
-    --palette-dark: #55e255;
+    --palette-dark: #a5c83b;
 }
 html.hydro {
     --palette-light: var(--hydro-primary);
-    --palette-dark: #3094eb;
+    --palette-dark: #4cc2f1;
 }
 html.pyro {
     --palette-light: var(--pyro-primary);
-    --palette-dark: #ea2828;
+    --palette-dark: #ef7938;
 }
 html.cryo {
     --palette-light: var(--cryo-primary);
-    --palette-dark: #41f2ff;
+    --palette-dark: #9fd6e3;
 }
 html.abyss {
     --palette-light: var(--abyss-primary);
