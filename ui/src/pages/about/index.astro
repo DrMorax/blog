@@ -1,6 +1,7 @@
 ---
 import Base from "@/layouts/Base.astro";
 import PageSpread from "@/components/PageSpread.astro";
+import IraqClock from "@/components/reusable/IraqClock.astro";
 
 const siteURL = Astro.site ?? new URL("https://morax.dev");
 const description =
@@ -50,6 +51,9 @@ const personJsonLd = {
                     </a>
                 </li>
             </ul>
+            <div class="about-clock">
+                <IraqClock />
+            </div>
         </aside>
     </PageSpread>
     <style is:inline>
@@ -71,6 +75,14 @@ const personJsonLd = {
         }
         .about-reading a:hover {
             text-decoration-color: currentColor;
+        }
+        .about-clock {
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--secondary-background-color);
+        }
+        .about-clock .iraq-clock {
+            margin-top: 0;
         }
     </style>
 </Base>

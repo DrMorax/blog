@@ -6,7 +6,7 @@ import { initNowShelf } from "./now.js";
 import { initPostSections } from "./post-sections.js";
 import { initPostViews } from "./post-views.js";
 import { initReadingProgress } from "./reading-progress.js";
-import { initNowStatusClock } from "./status-clock.js";
+import { initStatusClock } from "./status-clock.js";
 
 let cleanups = [];
 
@@ -36,7 +36,7 @@ barba.hooks.afterEnter(({ next }) => {
     initLightbox(next.container),
     initPostViews(next.container),
     initNowShelf(next.container),
-    initNowStatusClock(next.container),
+    initStatusClock(next.container),
     initNotFoundToy(next.container),
   ].filter(Boolean);
   const path = next.url.path.replace(/\/$/, "");

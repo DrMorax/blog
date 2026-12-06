@@ -86,7 +86,7 @@ import ThemeMenu from "./ThemeMenu.astro";
     @media (max-width: 56rem) {
         nav {
             display: grid;
-            grid-template-columns: 1fr auto 1fr;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
             align-items: center;
         }
 
@@ -110,5 +110,20 @@ import ThemeMenu from "./ThemeMenu.astro";
         /*nav {
             margin: 0 0 20rem;
         }*/
+    }
+
+    @media (max-width: 30rem) {
+        nav {
+            padding: 0 0.5rem;
+        }
+
+        .logo {
+            padding-inline: 0.5rem;
+        }
+
+        .term-toggle,
+        nav :global(.menu-toggle) {
+            padding: 0.65rem;
+        }
     }
 </style>

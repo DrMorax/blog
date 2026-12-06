@@ -34,9 +34,10 @@ import Menu from "./reusable/Menu.astro";
         display: flex;
         position: absolute;
         flex-direction: column;
-        top: 1.4rem;
-        left: -1rem;
-        width: 10rem;
+        top: 0.5rem;
+        inset-inline-start: 0;
+        box-sizing: border-box;
+        width: min(11.5rem, calc(100vw - 1.5rem));
         background-color: var(--card-background-color);
     }
 

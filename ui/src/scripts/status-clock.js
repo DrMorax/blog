@@ -33,19 +33,7 @@ function updateClockElements(root) {
   return true;
 }
 
-let globalClockStarted = false;
-
-export function initGlobalStatusClock() {
-  if (globalClockStarted) return;
-  const footer = document.querySelector("footer");
-  if (!footer) return;
-
-  if (!updateClockElements(footer)) return;
-  globalClockStarted = true;
-  setInterval(() => updateClockElements(footer), 15000);
-}
-
-export function initNowStatusClock(container) {
+export function initStatusClock(container) {
   if (!updateClockElements(container)) return;
   const id = setInterval(() => updateClockElements(container), 15000);
   return () => clearInterval(id);

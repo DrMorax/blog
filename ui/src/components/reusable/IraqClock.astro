@@ -1,0 +1,98 @@
+---
+interface Props {
+    label?: string;
+}
+
+const { label = "Iraq time" } = Astro.props;
+---
+
+<div
+    class="iraq-clock"
+    data-morax-clock
+    data-clock-state="asleep"
+    aria-label="Morax local time and current status"
+>
+    <div class="iraq-clock-top">
+        <span class="iraq-clock-dot" aria-hidden="true"></span>
+        <span class="iraq-clock-label">{label}</span>
+        <time class="iraq-clock-time" data-clock-time>--:--</time>
+        <span class="iraq-clock-tz" data-clock-tz>UTC+3</span>
+    </div>
+    <p class="iraq-clock-status" data-clock-status>Probably sleeping</p>
+</div>
+
+<style is:inline>
+    .iraq-clock {
+        margin-top: 0.9rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: calc(var(--border-rounded) - 0.35rem);
+        border: 1px solid var(--secondary-background-color);
+        background: var(--accent-color);
+    }
+
+    .iraq-clock-top {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.84rem;
+    }
+
+    .iraq-clock-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: var(--primary-color);
+        box-shadow: 0 0 8px
+            color-mix(in srgb, var(--primary-color) 70%, transparent);
+        flex-shrink: 0;
+    }
+
+    .iraq-clock[data-clock-state="asleep"] .iraq-clock-dot {
+        background: var(--muted-color);
+        box-shadow: none;
+        opacity: 0.65;
+    }
+
+    .iraq-clock-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+    }
+
+    .iraq-clock-time {
+        margin-inline-start: auto;
+        font-family: var(--font-heading);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .iraq-clock-tz {
+        font-size: 0.74rem;
+        color: color-mix(in srgb, var(--color) 45%, var(--muted-color));
+    }
+
+    .iraq-clock-status {
+        margin: 0.4rem 0 0;
+        font-size: 0.9rem;
+        font-style: italic;
+        color: color-mix(in srgb, var(--color) 75%, var(--muted-color));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @keyframes iraq-clock-pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.45;
+            }
+        }
+
+        .iraq-clock:not([data-clock-state="asleep"]) .iraq-clock-dot {
+            animation: iraq-clock-pulse 2.4s ease-in-out infinite;
+        }
+    }
+</style>

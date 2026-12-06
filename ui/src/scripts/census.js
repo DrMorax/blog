@@ -28,59 +28,67 @@ let censusInitialized = false;
 let inFlightController = null;
 
 function renderCensus(data) {
-  const widget = document.querySelector("[data-elemental-census]");
-  if (!widget || !data || !Number.isFinite(Number(data.total)) || data.total <= 0) {
+  const widgets = document.querySelectorAll("[data-elemental-census]");
+  if (
+    !widgets.length ||
+    !data ||
+    !Number.isFinite(Number(data.total)) ||
+    data.total <= 0
+  ) {
     return;
   }
 
   const total = Number(data.total);
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  const barEl = widget.querySelector("[data-census-bar]");
-  const summaryEl = widget.querySelector("[data-census-summary]");
-  const totalEl = widget.querySelector("[data-census-total]");
 
-  if (totalEl) {
-    totalEl.textContent = `${total} ${total === 1 ? "visitor" : "visitors"}`;
-  }
+  widgets.forEach((widget) => {
+    const barEl = widget.querySelector("[data-census-bar]");
+    const summaryEl = widget.querySelector("[data-census-summary]");
+    const totalEl = widget.querySelector("[data-census-total]");
 
-  if (barEl) {
-    barEl.replaceChildren();
-    entries.forEach((entry) => {
-      const pct = (entry.count / total) * 100;
-      const label = PALETTE_LABELS[entry.palette] || entry.palette;
-      const seg = document.createElement("span");
-      seg.className = "census-segment";
-      seg.style.width = `${pct.toFixed(2)}%`;
-      seg.style.backgroundColor =
-        PALETTE_COLOR_VARS[entry.palette] || "var(--primary-color)";
-      seg.title = `${label}: ${entry.count} (${Math.round(pct)}%)`;
-      barEl.append(seg);
-    });
-  }
+    if (totalEl) {
+      totalEl.textContent = `${total} ${total === 1 ? "visitor" : "visitors"}`;
+    }
 
-  if (summaryEl) {
-    summaryEl.replaceChildren();
-    const top = entries.slice(0, 4);
-    top.forEach((entry) => {
-      const pct = Math.round((entry.count / total) * 100);
-      const label = PALETTE_LABELS[entry.palette] || entry.palette;
-      const chip = document.createElement("span");
-      chip.className = "census-chip";
+    if (barEl) {
+      barEl.replaceChildren();
+      entries.forEach((entry) => {
+        const pct = (entry.count / total) * 100;
+        const label = PALETTE_LABELS[entry.palette] || entry.palette;
+        const seg = document.createElement("span");
+        seg.className = "census-segment";
+        seg.style.width = `${pct.toFixed(2)}%`;
+        seg.style.backgroundColor =
+          PALETTE_COLOR_VARS[entry.palette] || "var(--primary-color)";
+        seg.title = `${label}: ${entry.count} (${Math.round(pct)}%)`;
+        barEl.append(seg);
+      });
+    }
 
-      const dot = document.createElement("span");
-      dot.className = "census-dot";
-      dot.style.backgroundColor =
-        PALETTE_COLOR_VARS[entry.palette] || "var(--primary-color)";
+    if (summaryEl) {
+      summaryEl.replaceChildren();
+      const top = entries.slice(0, 4);
+      top.forEach((entry) => {
+        const pct = Math.round((entry.count / total) * 100);
+        const label = PALETTE_LABELS[entry.palette] || entry.palette;
+        const chip = document.createElement("span");
+        chip.className = "census-chip";
 
-      const text = document.createElement("span");
-      text.textContent = `${label} ${pct}%`;
+        const dot = document.createElement("span");
+        dot.className = "census-dot";
+        dot.style.backgroundColor =
+          PALETTE_COLOR_VARS[entry.palette] || "var(--primary-color)";
 
-      chip.append(dot, text);
-      summaryEl.append(chip);
-    });
-  }
+        const text = document.createElement("span");
+        text.textContent = `${label} ${pct}%`;
 
-  widget.hidden = false;
+        chip.append(dot, text);
+        summaryEl.append(chip);
+      });
+    }
+
+    widget.hidden = false;
+  });
 }
 
 async function fetchOrVote(palette, shouldVote) {
