@@ -67,6 +67,25 @@ import Menu from "./reusable/Menu.astro";
             <li data-palette="gruvbox">Gruvbox</li>
             <li data-palette="nord">Nord</li>
             <li data-palette="catppuccin">Catppuccin</li>
+            <li data-palette="bubblegum">Bubblegum</li>
+            <li data-palette="custom" class="custom-palette-item">
+                <span>Custom</span>
+                <label
+                    class="custom-color-picker"
+                    data-custom-color-picker
+                    data-menu-keep-open
+                    title="Pick custom primary color"
+                >
+                    <span class="custom-color-hex" data-custom-color-hex>#e879f9</span>
+                    <input
+                        type="color"
+                        value="#e879f9"
+                        data-custom-color-input
+                        data-menu-keep-open
+                        aria-label="Choose custom primary color"
+                    />
+                </label>
+            </li>
         </ul>
         <div id="themeToggler">
             <div class="dark-only">
@@ -225,6 +244,44 @@ import Menu from "./reusable/Menu.astro";
         margin-inline-start: auto;
         font-size: 0.85rem;
         color: var(--abyss-dark-primary);
+    }
+
+    .custom-color-picker {
+        margin-inline-start: auto;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.16rem 0.42rem;
+        border-radius: 999px;
+        border: 1px solid var(--secondary-background-color);
+        background-color: var(--card-background-color);
+        cursor: pointer;
+    }
+
+    .custom-color-picker:has(input:focus-visible) {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 1px;
+    }
+
+    .custom-color-hex {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+            "Liberation Mono", monospace;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: color-mix(in srgb, var(--color) 75%, var(--muted-color));
+        text-transform: lowercase;
+    }
+
+    .custom-color-picker input[type="color"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        border: 0;
+        padding: 0;
     }
 
     .theme-icon {

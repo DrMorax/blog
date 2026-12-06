@@ -18,6 +18,8 @@
     --gruvbox-primary: #d79921;
     --nord-primary: #88c0d0;
     --catppuccin-primary: #a674eb;
+    --bubblegum-primary: #f0569c;
+    --custom-primary: #e879f9;
 
     /* Active palette & surface defaults (hydro / elemental) */
     --palette-light: var(--hydro-primary);
@@ -177,6 +179,23 @@ html.catppuccin {
     --dark-color: #cdd6f4;
     --dark-muted: #a6adc8;
     --dark-muted-bg: #45475a;
+}
+html.bubblegum {
+    --palette-light: #d63384;
+    --palette-dark: #ff7eb6;
+    --light-card: #fff0f6;
+    --light-color: #3d172c;
+    --light-muted: #82516c;
+    --light-muted-bg: #e6bdd0;
+    --dark-bg: #170b14;
+    --dark-card: #241220;
+    --dark-color: #fce7f3;
+    --dark-muted: #c99bb8;
+    --dark-muted-bg: #522b47;
+}
+html.custom {
+    --palette-light: var(--custom-primary);
+    --palette-dark: var(--custom-primary);
 }
 
 /* Abyssal Rift / Void distortion effects when Abyss is active */

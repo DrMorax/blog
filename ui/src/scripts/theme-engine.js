@@ -18,8 +18,27 @@ export const PRESET_PALETTES = [
   "gruvbox",
   "nord",
   "catppuccin",
+  "bubblegum",
+  "custom",
 ];
 export const ALL_PALETTES = [...ELEMENT_PALETTES, ...PRESET_PALETTES];
+
+export const DEFAULT_CUSTOM_COLOR = "#e879f9";
+
+export function normalizeHexColor(value) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  const shortMatch = trimmed.match(/^#?([0-9a-f]{3})$/i);
+  if (shortMatch) {
+    const [r, g, b] = shortMatch[1].toLowerCase().split("");
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  const fullMatch = trimmed.match(/^#?([0-9a-f]{6})$/i);
+  if (fullMatch) {
+    return `#${fullMatch[1].toLowerCase()}`;
+  }
+  return null;
+}
 
 export function isElementPalette(palette) {
   return ELEMENT_PALETTES.includes(palette);
@@ -32,6 +51,7 @@ export function getPaletteCategory(palette) {
 const STORAGE_KEYS = {
   theme: "theme",
   palette: "palette",
+  customColor: "custom-palette-color",
   abyssUnlocked: "abyss-unlocked",
   reactions: "discovered-reactions",
 };
@@ -124,9 +144,11 @@ const SECRET_WORDS = ["abyss", "hacktheplanet"];
 
 let toastTimer = null;
 let fxBodyTimer = null;
+let faviconTimer = null;
 let initialized = false;
 let applyPaletteRef = null;
 let applyModeRef = null;
+let applyCustomColorRef = null;
 
 function capitalize(word) {
   return word.charAt(0).toUpperCase() + word.slice(1);
@@ -161,6 +183,18 @@ export function getActivePalette() {
 
 export function getActiveMode() {
   return document.documentElement.classList.contains("light") ? "light" : "dark";
+}
+
+export function getCustomColor() {
+  const saved = normalizeHexColor(
+    localStorage.getItem(STORAGE_KEYS.customColor) || "",
+  );
+  return saved || DEFAULT_CUSTOM_COLOR;
+}
+
+export function setCustomColor(hex, opts = {}) {
+  if (!applyCustomColorRef) return null;
+  return applyCustomColorRef(hex, opts);
 }
 
 const REACTION_CATALOG = [
@@ -515,7 +549,24 @@ export function initThemeEngine() {
     root.classList.add("light");
   }
 
-  // 2. Palette initialization
+  // 2. Custom color & palette initialization
+  function syncCustomColorUI(hex) {
+    document
+      .querySelectorAll("[data-custom-color-input]")
+      .forEach((input) => {
+        if (input instanceof HTMLInputElement && input.value.toLowerCase() !== hex) {
+          input.value = hex;
+        }
+      });
+    document.querySelectorAll("[data-custom-color-hex]").forEach((el) => {
+      el.textContent = hex;
+    });
+  }
+
+  const initialCustomColor = getCustomColor();
+  root.style.setProperty("--custom-primary", initialCustomColor);
+  syncCustomColorUI(initialCustomColor);
+
   const savedPalette = localStorage.getItem(STORAGE_KEYS.palette);
   const canUseSaved =
     savedPalette &&
@@ -616,8 +667,44 @@ export function initThemeEngine() {
     return true;
   }
 
+  function applyCustomColor(hex, { activate = true, live = false } = {}) {
+    const normalized = normalizeHexColor(hex);
+    if (!normalized) return null;
+
+    root.style.setProperty("--custom-primary", normalized);
+    localStorage.setItem(STORAGE_KEYS.customColor, normalized);
+    syncCustomColorUI(normalized);
+
+    if (activate) {
+      const prevPalette = getActivePalette();
+      if (prevPalette !== "custom") {
+        if (live) {
+          ALL_PALETTES.forEach((cls) => root.classList.remove(cls));
+          root.classList.add("custom");
+          localStorage.setItem(STORAGE_KEYS.palette, "custom");
+          updateMenuUI({ syncTab: true });
+          emitChange("custom", prevPalette);
+        } else {
+          applyPalette("custom");
+        }
+      }
+    }
+
+    if (getActivePalette() === "custom") {
+      if (live) {
+        if (faviconTimer) clearTimeout(faviconTimer);
+        faviconTimer = setTimeout(() => updateFavicon(), 120);
+      } else {
+        updateFavicon();
+      }
+    }
+
+    return normalized;
+  }
+
   applyPaletteRef = applyPalette;
   applyModeRef = applyMode;
+  applyCustomColorRef = applyCustomColor;
 
   function unlockAbyss(reason = "Easter egg triggered") {
     const already = isAbyssUnlocked();
@@ -648,6 +735,24 @@ export function initThemeEngine() {
     tab.addEventListener("click", () => {
       const category = tab.getAttribute("data-theme-tab");
       if (category) setActiveMenuTab(category);
+    });
+  });
+
+  // Custom primary color picker inside the Presets tab
+  document.querySelectorAll("[data-custom-color-picker]").forEach((picker) => {
+    picker.addEventListener("click", (event) => {
+      event.stopPropagation();
+    });
+  });
+
+  document.querySelectorAll("[data-custom-color-input]").forEach((input) => {
+    input.addEventListener("input", () => {
+      if (!(input instanceof HTMLInputElement)) return;
+      applyCustomColor(input.value, { activate: true, live: true });
+    });
+    input.addEventListener("change", () => {
+      if (!(input instanceof HTMLInputElement)) return;
+      applyCustomColor(input.value, { activate: true, live: false });
     });
   });
 

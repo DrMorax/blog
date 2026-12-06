@@ -7,8 +7,11 @@ import {
   SECRET_PALETTE,
   getActiveMode,
   getActivePalette,
+  getCustomColor,
   getReactionCodex,
   isAbyssUnlocked,
+  normalizeHexColor,
+  setCustomColor,
   setMode,
   setPalette,
 } from "./theme-engine.js";
@@ -465,16 +468,23 @@ export function initQuakeTerminal() {
 
       case "theme": {
         const next = (args[0] || "").toLowerCase();
+        const extra = (args[1] || "").toLowerCase();
         const elements = getAvailableElements();
         const available = getAvailablePalettes();
         if (!next) {
+          const active = getActivePalette();
+          const activeLabel =
+            active === "custom" ? `custom ${getCustomColor()}` : active;
           appendLine(
-            `Active: ${getActivePalette()} (${getActiveMode()})`,
+            `Active: ${activeLabel} (${getActiveMode()})`,
             "is-accent",
           );
           appendLine(`Elements: ${elements.join(", ")}`, "is-muted");
           appendLine(`Presets:  ${PRESET_PALETTES.join(", ")}`, "is-muted");
-          appendLine("Modes:    light, dark, toggle", "is-muted");
+          appendLine(
+            "Modes:    light, dark, toggle | Custom: theme custom #hex",
+            "is-muted",
+          );
           break;
         }
         if (next === "light" || next === "dark" || next === "toggle") {
@@ -485,6 +495,23 @@ export function initQuakeTerminal() {
               : `Already in ${getActiveMode()} mode.`,
             "is-accent",
           );
+          break;
+        }
+        if (next === "custom" && extra) {
+          const applied = setCustomColor(extra);
+          if (applied) {
+            appendLine(`Switched custom palette to ${applied}.`, "is-accent");
+          } else {
+            appendLine(
+              `Invalid hex color '${args[1]}'. Try e.g. 'theme custom #e879f9'.`,
+              "is-error",
+            );
+          }
+          break;
+        }
+        if (next.startsWith("#") && normalizeHexColor(next)) {
+          const applied = setCustomColor(next);
+          appendLine(`Switched custom palette to ${applied}.`, "is-accent");
           break;
         }
         if (next === SECRET_PALETTE && !isAbyssUnlocked()) {
@@ -503,7 +530,7 @@ export function initQuakeTerminal() {
           break;
         }
         appendLine(
-          `Unknown theme '${next}'. Available: ${available.join(", ")}, light, dark`,
+          `Unknown theme '${next}'. Available: ${available.join(", ")}, #hex, light, dark`,
           "is-error",
         );
         break;
