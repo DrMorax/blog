@@ -179,25 +179,104 @@ html.catppuccin {
     --dark-muted-bg: #45475a;
 }
 
-/* Subtle CRT / void shimmer when Abyss is active */
+/* Abyssal Rift / Void distortion effects when Abyss is active */
+html.abyss.dark {
+    --dark-bg: #05020d;
+    --dark-card: #100821;
+}
+
+html.abyss.dark body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 89;
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            color-mix(in srgb, var(--primary-color) 20%, transparent) 0%,
+            transparent 52%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            color-mix(in srgb, #38bdf8 12%, transparent) 0%,
+            transparent 48%
+        ),
+        radial-gradient(
+            circle at 50% 50%,
+            transparent 46%,
+            color-mix(in srgb, #04010a 78%, var(--primary-color)) 100%
+        );
+    box-shadow: inset 0 0 90px
+        color-mix(in srgb, var(--primary-color) 32%, transparent);
+}
+
 html.abyss.dark body::after {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 90;
-    opacity: 0.22;
+    opacity: 0.44;
     background: repeating-linear-gradient(
         to bottom,
         transparent 0px,
         transparent 2px,
-        color-mix(in srgb, var(--primary-color) 10%, transparent) 3px,
+        color-mix(in srgb, var(--primary-color) 18%, transparent) 3px,
+        rgba(0, 0, 0, 0.35) 4px
+    );
+}
+
+html.abyss.dark :is(h1, h2, h3, .logo) {
+    text-shadow:
+        -2px 0 color-mix(in srgb, #38bdf8 55%, transparent),
+        2px 0 color-mix(in srgb, #e879f9 55%, transparent),
+        0 0 18px color-mix(in srgb, var(--primary-color) 75%, transparent),
+        0 0 38px color-mix(in srgb, var(--primary-color) 38%, transparent);
+}
+
+html.abyss.dark .card {
+    border-color: color-mix(in srgb, var(--primary-color) 42%, transparent);
+    box-shadow:
+        0 0 28px -8px color-mix(in srgb, var(--primary-color) 45%, transparent),
+        inset 0 0 22px -10px color-mix(in srgb, var(--primary-color) 35%, transparent);
+}
+
+html.abyss.dark :is(a:hover, .btn:hover) {
+    text-shadow: 0 0 12px color-mix(in srgb, var(--primary-color) 70%, transparent);
+}
+
+html.abyss.light body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 89;
+    box-shadow: inset 0 0 70px
+        color-mix(in srgb, var(--primary-color) 24%, transparent);
+}
+
+html.abyss.light body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.16;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        color-mix(in srgb, var(--primary-color) 22%, transparent) 3px,
         transparent 4px
     );
 }
 
-html.abyss.dark :is(h1, h2, .logo) {
-    text-shadow: 0 0 14px color-mix(in srgb, var(--primary-color) 42%, transparent);
+html.abyss.light :is(h1, h2, .logo) {
+    text-shadow:
+        -1px 0 color-mix(in srgb, #0ea5e9 45%, transparent),
+        1px 0 color-mix(in srgb, #c026d3 45%, transparent),
+        0 0 14px color-mix(in srgb, var(--primary-color) 35%, transparent);
 }
 
 /* Light/dark visibility helpers */

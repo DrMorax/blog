@@ -312,7 +312,48 @@ function playReactionEffect(fx, origin, reducedMotion) {
     return;
   }
 
-  if (fx === "overload" || fx === "glitch") {
+  if (fx === "glitch") {
+    document.body.dataset.reactionFx = fx;
+    if (fxBodyTimer) clearTimeout(fxBodyTimer);
+    fxBodyTimer = setTimeout(() => {
+      delete document.body.dataset.reactionFx;
+    }, 620);
+
+    const rift = document.createElement("div");
+    rift.className = "reaction-rift";
+    layer.append(rift);
+    setTimeout(() => rift.remove(), 740);
+
+    [0, 140].forEach((delay, idx) => {
+      setTimeout(() => {
+        const ring = document.createElement("span");
+        ring.className = "reaction-ring is-abyss";
+        ring.style.left = `${pt.x}px`;
+        ring.style.top = `${pt.y}px`;
+        ring.style.setProperty("--fx-color", idx === 0 ? primary : "#38bdf8");
+        layer.append(ring);
+        setTimeout(() => ring.remove(), 650);
+      }, delay);
+    });
+
+    spawnParticles(layer, pt, {
+      count: 20,
+      color: primary,
+      shape: "diamond",
+      spreadX: 280,
+      spreadY: 220,
+    });
+    spawnParticles(layer, pt, {
+      count: 10,
+      color: "#38bdf8",
+      shape: "diamond",
+      spreadX: 240,
+      spreadY: 190,
+    });
+    return;
+  }
+
+  if (fx === "overload") {
     document.body.dataset.reactionFx = fx;
     if (fxBodyTimer) clearTimeout(fxBodyTimer);
     fxBodyTimer = setTimeout(() => {
@@ -321,7 +362,7 @@ function playReactionEffect(fx, origin, reducedMotion) {
     spawnParticles(layer, pt, {
       count: 14,
       color: primary,
-      shape: fx === "glitch" ? "diamond" : "circle",
+      shape: "circle",
       spreadX: 180,
       spreadY: 140,
     });
