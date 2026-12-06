@@ -49,13 +49,13 @@
             toggleMenu(menu, overlay);
         });
 
-        menu.querySelectorAll<HTMLElement>("a, button, .ghost").forEach(
-            (element) => {
-                element.addEventListener("click", () => {
-                    toggleMenu(menu, overlay);
-                });
-            },
-        );
+        menu.querySelectorAll<HTMLElement>(
+            "a, button:not([data-menu-keep-open]), .ghost:not([data-menu-keep-open])",
+        ).forEach((element) => {
+            element.addEventListener("click", () => {
+                toggleMenu(menu, overlay);
+            });
+        });
     });
 
     document.addEventListener("click", (e: Event) => {

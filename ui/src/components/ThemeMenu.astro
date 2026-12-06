@@ -5,7 +5,43 @@ import Menu from "./reusable/Menu.astro";
 
 <Menu>
     <fragment slot="content" class="menu card">
-        <ul class="palettes">
+        <div
+            class="theme-tabs"
+            role="tablist"
+            aria-label="Theme categories"
+        >
+            <button
+                type="button"
+                role="tab"
+                id="theme-tab-elements"
+                class="theme-tab is-active"
+                data-theme-tab="elements"
+                data-menu-keep-open
+                aria-selected="true"
+                aria-controls="theme-panel-elements"
+            >
+                Elements
+            </button>
+            <button
+                type="button"
+                role="tab"
+                id="theme-tab-presets"
+                class="theme-tab"
+                data-theme-tab="presets"
+                data-menu-keep-open
+                aria-selected="false"
+                aria-controls="theme-panel-presets"
+            >
+                Presets
+            </button>
+        </div>
+        <ul
+            id="theme-panel-elements"
+            class="palettes"
+            role="tabpanel"
+            aria-labelledby="theme-tab-elements"
+            data-theme-panel="elements"
+        >
             <li data-palette="anemo">Anemo</li>
             <li data-palette="geo">Geo</li>
             <li data-palette="electro">Electro</li>
@@ -17,6 +53,20 @@ import Menu from "./reusable/Menu.astro";
                 <span>Abyss</span>
                 <span class="secret-tag" aria-label="Secret palette">✦</span>
             </li>
+        </ul>
+        <ul
+            id="theme-panel-presets"
+            class="palettes"
+            role="tabpanel"
+            aria-labelledby="theme-tab-presets"
+            data-theme-panel="presets"
+            hidden
+        >
+            <li data-palette="monochrome">Monochrome</li>
+            <li data-palette="paper">Paper</li>
+            <li data-palette="gruvbox">Gruvbox</li>
+            <li data-palette="nord">Nord</li>
+            <li data-palette="catppuccin">Catppuccin</li>
         </ul>
         <div id="themeToggler">
             <div class="dark-only">
@@ -76,6 +126,55 @@ import Menu from "./reusable/Menu.astro";
         background-color: var(--card-background-color);
     }
 
+    .theme-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.25rem;
+        padding: 0.2rem;
+        margin-bottom: 0.35rem;
+        border-radius: calc(var(--border-rounded) - 0.45rem);
+        background-color: var(--accent-color);
+    }
+
+    .theme-tab {
+        appearance: none;
+        border: 1px solid transparent;
+        border-radius: calc(var(--border-rounded) - 0.55rem);
+        background: transparent;
+        color: color-mix(in srgb, var(--color) 65%, var(--muted-color));
+        font-family: var(--font-heading);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 0.38rem 0.45rem;
+        cursor: pointer;
+    }
+
+    .theme-tab:hover {
+        color: var(--color);
+    }
+
+    .theme-tab.is-active {
+        background-color: var(--card-background-color);
+        border-color: var(--secondary-background-color);
+        color: var(--primary-color);
+    }
+
+    .theme-tab:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 1px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .theme-tab {
+            transition:
+                background-color 150ms,
+                border-color 150ms,
+                color 150ms;
+        }
+    }
+
     .palettes {
         display: flex;
         flex-direction: column;
@@ -83,6 +182,10 @@ import Menu from "./reusable/Menu.astro";
         font-weight: bold;
         margin: 0;
         padding-left: 0;
+    }
+
+    .palettes[hidden] {
+        display: none;
     }
 
     .palettes::after {

@@ -1,5 +1,5 @@
 :root {
-    /* Genshin Impact elemental primaries (light-mode & UI swatches) */
+    /* Canonical Genshin Impact elemental primaries (light-mode & UI swatches) */
     --anemo-primary: #2e9682;
     --geo-primary: #b87e14;
     --electro-primary: #8c57c4;
@@ -8,15 +8,33 @@
     --pyro-primary: #d94f23;
     --cryo-primary: #4490aa;
 
-    /* Secret 8th palette: Abyss */
+    /* Secret 8th element: Abyss */
     --abyss-primary: #5c35cc;
     --abyss-dark-primary: #9b7cff;
 
-    /* Active palette defaults (hydro) */
+    /* Preset swatches (referenced by ThemeMenu & Terminal) */
+    --monochrome-primary: #6b6b6b;
+    --paper-primary: #9c6644;
+    --gruvbox-primary: #d79921;
+    --nord-primary: #88c0d0;
+    --catppuccin-primary: #a674eb;
+
+    /* Active palette & surface defaults (hydro / elemental) */
     --palette-light: var(--hydro-primary);
     --palette-dark: #4cc2f1;
 
-    /* Derived palette tokens */
+    --dark-bg: color-mix(in srgb, var(--palette-dark) 6%, #000000);
+    --dark-card: color-mix(in srgb, var(--palette-dark) 7%, #0b0b0b);
+    --dark-color: #f5f5f5;
+    --dark-muted: #bcbcbc;
+    --dark-muted-bg: #444444;
+
+    --light-card: #f5f5f5;
+    --light-color: #191919;
+    --light-muted: #919191;
+    --light-muted-bg: #7f7f7f;
+
+    /* Derived tokens (dark default) */
     --primary-color: var(--palette-dark);
     --secondary-background-color: color-mix(
         in srgb,
@@ -24,17 +42,11 @@
         transparent
     );
     --accent-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
-
-    /* Default: dark theme */
-    --background-color: color-mix(in srgb, var(--primary-color) 6%, #000000);
-    --card-background-color: color-mix(
-        in srgb,
-        var(--primary-color) 7%,
-        #0b0b0b
-    );
-    --muted-color: #bcbcbc;
-    --muted-background-color: #444444;
-    --color: #f5f5f5;
+    --background-color: var(--dark-bg);
+    --card-background-color: var(--dark-card);
+    --muted-color: var(--dark-muted);
+    --muted-background-color: var(--dark-muted-bg);
+    --color: var(--dark-color);
 }
 
 /* Light theme override (OS preference unless forced dark, or explicit .light) */
@@ -42,10 +54,10 @@
     :root:not(.dark) {
         --primary-color: var(--palette-light);
         --background-color: #0d0d0d;
-        --card-background-color: #f5f5f5;
-        --muted-color: #919191;
-        --muted-background-color: #7f7f7f;
-        --color: #191919;
+        --card-background-color: var(--light-card);
+        --muted-color: var(--light-muted);
+        --muted-background-color: var(--light-muted-bg);
+        --color: var(--light-color);
 
         background-color: var(--card-background-color);
     }
@@ -54,10 +66,10 @@
 html.light {
     --primary-color: var(--palette-light);
     --background-color: #0d0d0d;
-    --card-background-color: #f5f5f5;
-    --muted-color: #919191;
-    --muted-background-color: #7f7f7f;
-    --color: #191919;
+    --card-background-color: var(--light-card);
+    --muted-color: var(--light-muted);
+    --muted-background-color: var(--light-muted-bg);
+    --color: var(--light-color);
 
     background-color: var(--card-background-color);
 }
@@ -66,7 +78,7 @@ html.light {
     background-color: var(--card-background-color);
 }
 
-/* Palettes: official Genshin elemental icon colors on dark, contrast-tuned on light */
+/* Canonical Elements: official Genshin elemental icon colors on dark, contrast-tuned on light */
 html.anemo {
     --palette-light: var(--anemo-primary);
     --palette-dark: #74c2a8;
@@ -98,6 +110,73 @@ html.cryo {
 html.abyss {
     --palette-light: var(--abyss-primary);
     --palette-dark: var(--abyss-dark-primary);
+}
+
+/* Presets: classic dev & reading themes with dedicated surface palettes */
+html.monochrome {
+    --palette-light: #171717;
+    --palette-dark: #e5e5e5;
+    --light-card: #fafafa;
+    --light-color: #111111;
+    --light-muted: #6b6b6b;
+    --light-muted-bg: #a3a3a3;
+    --dark-bg: #050505;
+    --dark-card: #111111;
+    --dark-color: #f5f5f5;
+    --dark-muted: #9e9e9e;
+    --dark-muted-bg: #3a3a3a;
+}
+html.paper {
+    --palette-light: #8c4a27;
+    --palette-dark: #d49a6a;
+    --light-card: #f4ecd8;
+    --light-color: #2b2118;
+    --light-muted: #6b5947;
+    --light-muted-bg: #b8a68e;
+    --dark-bg: #14100c;
+    --dark-card: #1e1812;
+    --dark-color: #ece2d0;
+    --dark-muted: #a89882;
+    --dark-muted-bg: #42372c;
+}
+html.gruvbox {
+    --palette-light: #af3a03;
+    --palette-dark: #fe8019;
+    --light-card: #fbf1c7;
+    --light-color: #3c3836;
+    --light-muted: #7c6f64;
+    --light-muted-bg: #bdae93;
+    --dark-bg: #1d2021;
+    --dark-card: #282828;
+    --dark-color: #ebdbb2;
+    --dark-muted: #a89984;
+    --dark-muted-bg: #504945;
+}
+html.nord {
+    --palette-light: #5e81ac;
+    --palette-dark: #88c0d0;
+    --light-card: #eceff4;
+    --light-color: #2e3440;
+    --light-muted: #5f6c82;
+    --light-muted-bg: #c8d0e0;
+    --dark-bg: #242933;
+    --dark-card: #2e3440;
+    --dark-color: #eceff4;
+    --dark-muted: #a5b1c2;
+    --dark-muted-bg: #434c5e;
+}
+html.catppuccin {
+    --palette-light: #8839ef;
+    --palette-dark: #cba6f7;
+    --light-card: #eff1f5;
+    --light-color: #4c4f69;
+    --light-muted: #6c6f85;
+    --light-muted-bg: #bcc0cc;
+    --dark-bg: #181825;
+    --dark-card: #1e1e2e;
+    --dark-color: #cdd6f4;
+    --dark-muted: #a6adc8;
+    --dark-muted-bg: #45475a;
 }
 
 /* Subtle CRT / void shimmer when Abyss is active */

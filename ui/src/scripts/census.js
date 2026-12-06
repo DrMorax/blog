@@ -1,5 +1,5 @@
 import { API_URL } from "../config.ts";
-import { getActivePalette } from "./theme-engine.js";
+import { getActivePalette, isElementPalette } from "./theme-engine.js";
 
 const PALETTE_LABELS = {
   anemo: "Anemo",
@@ -128,11 +128,12 @@ export function initElementalCensus() {
 
   const initial = getActivePalette();
   const lastReported = sessionStorage.getItem(SESSION_KEY);
-  fetchOrVote(initial, lastReported !== initial);
+  const shouldVote = isElementPalette(initial) && lastReported !== initial;
+  fetchOrVote(initial, shouldVote);
 
   window.addEventListener("morax:palettechange", (event) => {
     const next = event?.detail?.palette;
-    if (!next) return;
+    if (!next || !isElementPalette(next)) return;
     if (sessionStorage.getItem(SESSION_KEY) === next) return;
     fetchOrVote(next, true);
   });

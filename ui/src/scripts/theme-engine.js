@@ -11,7 +11,23 @@ export const BASE_PALETTES = [
 ];
 
 export const SECRET_PALETTE = "abyss";
-export const ALL_PALETTES = [...BASE_PALETTES, SECRET_PALETTE];
+export const ELEMENT_PALETTES = [...BASE_PALETTES, SECRET_PALETTE];
+export const PRESET_PALETTES = [
+  "monochrome",
+  "paper",
+  "gruvbox",
+  "nord",
+  "catppuccin",
+];
+export const ALL_PALETTES = [...ELEMENT_PALETTES, ...PRESET_PALETTES];
+
+export function isElementPalette(palette) {
+  return ELEMENT_PALETTES.includes(palette);
+}
+
+export function getPaletteCategory(palette) {
+  return PRESET_PALETTES.includes(palette) ? "presets" : "elements";
+}
 
 const STORAGE_KEYS = {
   theme: "theme",
@@ -189,6 +205,7 @@ export function setMode(mode) {
 
 function lookupReaction(prev, next) {
   if (!prev || !next || prev === next) return null;
+  if (!isElementPalette(prev) || !isElementPalette(next)) return null;
   if (prev === SECRET_PALETTE || next === SECRET_PALETTE) {
     return {
       id: "abyssal-corrosion",
@@ -350,7 +367,20 @@ function playReactionEffect(fx, origin, reducedMotion) {
   });
 }
 
-function updateMenuUI() {
+function setActiveMenuTab(category) {
+  document.querySelectorAll("[data-theme-tab]").forEach((tab) => {
+    const isSelected = tab.getAttribute("data-theme-tab") === category;
+    tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+    tab.classList.toggle("is-active", isSelected);
+  });
+
+  document.querySelectorAll("[data-theme-panel]").forEach((panel) => {
+    const matches = panel.getAttribute("data-theme-panel") === category;
+    panel.hidden = !matches;
+  });
+}
+
+function updateMenuUI({ syncTab = false } = {}) {
   const unlocked = isAbyssUnlocked();
   const secretItem = document.querySelector("[data-secret-palette]");
   if (secretItem) {
@@ -363,6 +393,10 @@ function updateMenuUI() {
     li.setAttribute("aria-current", isCurrent ? "true" : "false");
     li.classList.toggle("is-active", isCurrent);
   });
+
+  if (syncTab) {
+    setActiveMenuTab(getPaletteCategory(active));
+  }
 
   const discovered = getDiscoveredReactions();
   const baseCount = BASE_REACTION_IDS.filter((id) => discovered.has(id)).length;
@@ -445,11 +479,12 @@ export function initThemeEngine() {
   const canUseSaved =
     savedPalette &&
     (BASE_PALETTES.includes(savedPalette) ||
+      PRESET_PALETTES.includes(savedPalette) ||
       (savedPalette === SECRET_PALETTE && isAbyssUnlocked()));
   const initialPalette = canUseSaved ? savedPalette : "hydro";
   root.classList.add(initialPalette);
   updateFavicon();
-  updateMenuUI();
+  updateMenuUI({ syncTab: true });
 
   function emitChange(palette, previous) {
     const mode = root.classList.contains("light") ? "light" : "dark";
@@ -483,7 +518,7 @@ export function initThemeEngine() {
       root.classList.add(nextPalette);
       localStorage.setItem(STORAGE_KEYS.palette, nextPalette);
       updateFavicon();
-      updateMenuUI();
+      updateMenuUI({ syncTab: true });
     });
 
     emitChange(nextPalette, prevPalette);
@@ -565,6 +600,14 @@ export function initThemeEngine() {
   const themeToggler = document.getElementById("themeToggler");
   themeToggler?.addEventListener("click", (event) => {
     applyMode("toggle", { event, trigger: themeToggler });
+  });
+
+  // Theme category tabs (Elements | Presets)
+  document.querySelectorAll("[data-theme-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const category = tab.getAttribute("data-theme-tab");
+      if (category) setActiveMenuTab(category);
+    });
   });
 
   // Palette list clicks

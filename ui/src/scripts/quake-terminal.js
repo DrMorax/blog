@@ -3,6 +3,7 @@ import barba from "./barba.mjs";
 import { getMoraxClockState } from "./status-clock.js";
 import {
   BASE_PALETTES,
+  PRESET_PALETTES,
   SECRET_PALETTE,
   getActiveMode,
   getActivePalette,
@@ -149,14 +150,21 @@ export function initQuakeTerminal() {
     scrollOutput();
   }
 
+  function getAvailableElements() {
+    return isAbyssUnlocked()
+      ? [...BASE_PALETTES, SECRET_PALETTE]
+      : BASE_PALETTES;
+  }
+
+  function getAvailablePalettes() {
+    return [...getAvailableElements(), ...PRESET_PALETTES];
+  }
+
   function appendSwatches() {
     if (!output) return;
     const row = document.createElement("div");
     row.className = "term-swatches";
-    const palettes = isAbyssUnlocked()
-      ? [...BASE_PALETTES, SECRET_PALETTE]
-      : BASE_PALETTES;
-    palettes.forEach((p) => {
+    getAvailablePalettes().forEach((p) => {
       const sw = document.createElement("span");
       sw.className = "term-swatch";
       sw.style.backgroundColor =
@@ -244,7 +252,7 @@ export function initQuakeTerminal() {
     const lines = [
       `CPU: 0 PID: 1337 Comm: rm Tainted: G        O   6.12.0-morax #1`,
       `Hardware name: morax.dev / Cloudflare Pages + Go Fiber`,
-      `Active element: ${palette} (${getActiveMode()})`,
+      `Active theme: ${palette} (${getActiveMode()})`,
       `Call Trace:`,
       `  <TASK>`,
       `  dump_stack_lvl+0x48/0x70`,
@@ -457,18 +465,16 @@ export function initQuakeTerminal() {
 
       case "theme": {
         const next = (args[0] || "").toLowerCase();
-        const available = isAbyssUnlocked()
-          ? [...BASE_PALETTES, SECRET_PALETTE]
-          : BASE_PALETTES;
+        const elements = getAvailableElements();
+        const available = getAvailablePalettes();
         if (!next) {
           appendLine(
             `Active: ${getActivePalette()} (${getActiveMode()})`,
             "is-accent",
           );
-          appendLine(
-            `Palettes: ${available.join(", ")} | Modes: light, dark, toggle`,
-            "is-muted",
-          );
+          appendLine(`Elements: ${elements.join(", ")}`, "is-muted");
+          appendLine(`Presets:  ${PRESET_PALETTES.join(", ")}`, "is-muted");
+          appendLine("Modes:    light, dark, toggle", "is-muted");
           break;
         }
         if (next === "light" || next === "dark" || next === "toggle") {
@@ -653,14 +659,7 @@ export function initQuakeTerminal() {
     let candidates = [];
 
     if (cmd === "theme") {
-      candidates = [
-        ...(isAbyssUnlocked()
-          ? [...BASE_PALETTES, SECRET_PALETTE]
-          : BASE_PALETTES),
-        "light",
-        "dark",
-        "toggle",
-      ];
+      candidates = [...getAvailablePalettes(), "light", "dark", "toggle"];
     } else if (cmd === "open") {
       candidates = posts.map((p) => p.slug);
     } else if (cmd === "cd") {
