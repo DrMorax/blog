@@ -239,8 +239,8 @@ import Menu from "./reusable/Menu.astro";
             if (!palette) return;
 
             const color = `var(--${palette}-primary)`;
-            const background = `var(--${palette}-secondary)`;
-            const accent = `var(--${palette}-accent)`;
+            const background = `color-mix(in srgb, ${color} 19%, transparent)`;
+            const accent = `color-mix(in srgb, ${color} 10%, transparent)`;
 
             const bar = document.createElement("span");
             bar.style.display = "inline-block";

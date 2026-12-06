@@ -1,231 +1,103 @@
 :root {
-    /* Element palettes */
+    /* Element palette primaries (swatches also referenced by UI/scripts) */
     --anemo-primary: #1ae4b2;
-    --anemo-secondary: #53c1bb30;
-    --anemo-accent: #53c1bb1a;
-
-    --anemo-dark-primary: #3bec9c;
-    --anemo-dark-secondary: #3bec9c30;
-    --anemo-dark-accent: #3bec9c1a;
-    --anemo-dark-background: #000e0b;
-    --anemo-dark-card: #0c1815;
-
     --geo-primary: #deac49;
-    --geo-secondary: #deac4930;
-    --geo-accent: #deac491a;
-
-    --geo-dark-primary: #d4a340;
-    --geo-dark-secondary: #d4a34030;
-    --geo-dark-accent: #d4a3401a;
-    --geo-dark-background: #0c0800;
-    --geo-dark-card: #1b160d;
-
     --electro-primary: #ee34ff;
-    --electro-secondary: #ee34ff30;
-    --electro-accent: #ee34ff1a;
-
-    --electro-dark-primary: #e162ed;
-    --electro-dark-secondary: #e162ed30;
-    --electro-dark-accent: #e162ed1a;
-    --electro-dark-background: #0c000d;
-    --electro-dark-card: #1a0c1c;
-
     --dendro-primary: #27ed27;
-    --dendro-secondary: #27ed2730;
-    --dendro-accent: #27ed271a;
-
-    --dendro-dark-primary: #55e255;
-    --dendro-dark-secondary: #55e25530;
-    --dendro-dark-accent: #55e2551a;
-    --dendro-dark-background: #001100;
-    --dendro-dark-card: #0e1f0e;
-
     --hydro-primary: #0c8af9;
-    --hydro-secondary: #0c8af930;
-    --hydro-accent: #0c8af91a;
-
-    --hydro-dark-primary: #3094eb;
-    --hydro-dark-secondary: #3094eb30;
-    --hydro-dark-accent: #3094eb1a;
-    --hydro-dark-background: #00070e;
-    --hydro-dark-card: #0b1117;
-
     --pyro-primary: #ff0000;
-    --pyro-secondary: #ff000030;
-    --pyro-accent: #ff00001a;
-
-    --pyro-dark-primary: #ea2828;
-    --pyro-dark-secondary: #ea282830;
-    --pyro-dark-accent: #ea28281a;
-    --pyro-dark-background: #0f0000;
-    --pyro-dark-card: #1b0d0d;
-
     --cryo-primary: #29e1ee;
-    --cryo-secondary: #00eeff30;
-    --cryo-accent: #00eeff1a;
-
-    --cryo-dark-primary: #41f2ff;
-    --cryo-dark-secondary: #41f2ff30;
-    --cryo-dark-accent: #41f2ff1a;
-    --cryo-dark-background: #001516;
-    --cryo-dark-card: #0e1d1e;
 
     /* Secret 8th palette: Abyss */
     --abyss-primary: #7c3aed;
-    --abyss-secondary: #7c3aed2e;
-    --abyss-accent: #7c3aed18;
-
     --abyss-dark-primary: #b794ff;
-    --abyss-dark-secondary: #b794ff33;
-    --abyss-dark-accent: #b794ff1a;
-    --abyss-dark-background: #06030d;
-    --abyss-dark-card: #110a20;
+
+    /* Active palette defaults (hydro) */
+    --palette-light: var(--hydro-primary);
+    --palette-dark: #3094eb;
+
+    /* Derived palette tokens */
+    --primary-color: var(--palette-dark);
+    --secondary-background-color: color-mix(
+        in srgb,
+        var(--primary-color) 19%,
+        transparent
+    );
+    --accent-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
 
     /* Default: dark theme */
-    --background-color: #0d0d0d;
-    --card-background-color: #1a1a1a;
-    --secondary-background-color: #262626;
+    --background-color: color-mix(in srgb, var(--palette-light) 6%, #000000);
+    --card-background-color: color-mix(
+        in srgb,
+        var(--palette-light) 6%,
+        #0c0c0c
+    );
     --muted-color: #bcbcbc;
     --muted-background-color: #444444;
     --color: #f5f5f5;
 }
 
-/* Light theme override */
+/* Light theme override (OS preference unless forced dark, or explicit .light) */
 @media (prefers-color-scheme: light) {
-    :root {
-        --card-background-color: #ffffff;
-        --secondary-background-color: #e0e0e0;
+    :root:not(.dark) {
+        --primary-color: var(--palette-light);
+        --background-color: #0d0d0d;
+        --card-background-color: #f5f5f5;
         --muted-color: #919191;
         --muted-background-color: #7f7f7f;
         --color: #191919;
+
+        background-color: var(--card-background-color);
     }
 }
 
 html.light {
+    --primary-color: var(--palette-light);
+    --background-color: #0d0d0d;
     --card-background-color: #f5f5f5;
-    --secondary-background-color: #e0e0e0;
     --muted-color: #919191;
     --muted-background-color: #7f7f7f;
     --color: #191919;
 
     background-color: var(--card-background-color);
 }
-html.dark {
-    --background-color: #0d0d0d;
-    --card-background-color: #1a1a1a;
-    --secondary-background-color: #262626;
-    --muted-color: #bcbcbc;
-    --muted-background-color: #444444;
-    --color: #f5f5f5;
-}
 
 .light body {
     background-color: var(--card-background-color);
 }
 
-/* Palettes */
-html.anemo.light {
-    --primary-color: var(--anemo-primary);
-    --secondary-background-color: var(--anemo-secondary);
-    --accent-color: var(--anemo-accent);
+/* Palettes: each element only selects its light & dark primary pair */
+html.anemo {
+    --palette-light: var(--anemo-primary);
+    --palette-dark: #3bec9c;
 }
-html.anemo.dark {
-    --primary-color: var(--anemo-dark-primary);
-    --secondary-background-color: var(--anemo-dark-secondary);
-    --accent-color: var(--anemo-dark-accent);
-    --background-color: var(--anemo-dark-background);
-    --card-background-color: var(--anemo-dark-card);
+html.geo {
+    --palette-light: var(--geo-primary);
+    --palette-dark: #d4a340;
 }
-
-html.geo.light {
-    --primary-color: var(--geo-primary);
-    --secondary-background-color: var(--geo-secondary);
-    --accent-color: var(--geo-accent);
+html.electro {
+    --palette-light: var(--electro-primary);
+    --palette-dark: #e162ed;
 }
-html.geo.dark {
-    --primary-color: var(--geo-dark-primary);
-    --secondary-background-color: var(--geo-dark-secondary);
-    --accent-color: var(--geo-dark-accent);
-    --background-color: var(--geo-dark-background);
-    --card-background-color: var(--geo-dark-card);
+html.dendro {
+    --palette-light: var(--dendro-primary);
+    --palette-dark: #55e255;
 }
-
-html.electro.light {
-    --primary-color: var(--electro-primary);
-    --secondary-background-color: var(--electro-secondary);
-    --accent-color: var(--electro-accent);
+html.hydro {
+    --palette-light: var(--hydro-primary);
+    --palette-dark: #3094eb;
 }
-html.electro.dark {
-    --primary-color: var(--electro-dark-primary);
-    --secondary-background-color: var(--electro-dark-secondary);
-    --accent-color: var(--electro-dark-accent);
-    --background-color: var(--electro-dark-background);
-    --card-background-color: var(--electro-dark-card);
+html.pyro {
+    --palette-light: var(--pyro-primary);
+    --palette-dark: #ea2828;
 }
-
-html.dendro.light {
-    --primary-color: var(--dendro-primary);
-    --secondary-background-color: var(--dendro-secondary);
-    --accent-color: var(--dendro-accent);
+html.cryo {
+    --palette-light: var(--cryo-primary);
+    --palette-dark: #41f2ff;
 }
-html.dendro.dark {
-    --primary-color: var(--dendro-dark-primary);
-    --secondary-background-color: var(--dendro-dark-secondary);
-    --accent-color: var(--dendro-dark-accent);
-    --background-color: var(--dendro-dark-background);
-    --card-background-color: var(--dendro-dark-card);
-}
-
-html.hydro.light {
-    --primary-color: var(--hydro-primary);
-    --secondary-background-color: var(--hydro-secondary);
-    --accent-color: var(--hydro-accent);
-}
-html.hydro.dark {
-    --primary-color: var(--hydro-dark-primary);
-    --secondary-background-color: var(--hydro-dark-secondary);
-    --accent-color: var(--hydro-dark-accent);
-    --background-color: var(--hydro-dark-background);
-    --card-background-color: var(--hydro-dark-card);
-}
-
-html.pyro.light {
-    --primary-color: var(--pyro-primary);
-    --secondary-background-color: var(--pyro-secondary);
-    --accent-color: var(--pyro-accent);
-}
-html.pyro.dark {
-    --primary-color: var(--pyro-dark-primary);
-    --secondary-background-color: var(--pyro-dark-secondary);
-    --accent-color: var(--pyro-dark-accent);
-    --background-color: var(--pyro-dark-background);
-    --card-background-color: var(--pyro-dark-card);
-}
-
-html.cryo.light {
-    --primary-color: var(--cryo-primary);
-    --secondary-background-color: var(--cryo-secondary);
-    --accent-color: var(--cryo-accent);
-}
-html.cryo.dark {
-    --primary-color: var(--cryo-dark-primary);
-    --secondary-background-color: var(--cryo-dark-secondary);
-    --accent-color: var(--cryo-dark-accent);
-    --background-color: var(--cryo-dark-background);
-    --card-background-color: var(--cryo-dark-card);
-}
-
-html.abyss.light {
-    --primary-color: var(--abyss-primary);
-    --secondary-background-color: var(--abyss-secondary);
-    --accent-color: var(--abyss-accent);
-}
-html.abyss.dark {
-    --primary-color: var(--abyss-dark-primary);
-    --secondary-background-color: var(--abyss-dark-secondary);
-    --accent-color: var(--abyss-dark-accent);
-    --background-color: var(--abyss-dark-background);
-    --card-background-color: var(--abyss-dark-card);
+html.abyss {
+    --palette-light: var(--abyss-primary);
+    --palette-dark: var(--abyss-dark-primary);
 }
 
 /* Subtle CRT / void shimmer when Abyss is active */
