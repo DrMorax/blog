@@ -19,6 +19,14 @@ export const PRESET_PALETTES = [
   "nord",
   "catppuccin",
   "bubblegum",
+  "phosphor",
+  "synthwave",
+  "matcha",
+  "rose-pine",
+  "tokyo-night",
+  "solarized",
+  "crimson",
+  "kanagawa",
   "custom",
 ];
 export const ALL_PALETTES = [...ELEMENT_PALETTES, ...PRESET_PALETTES];
