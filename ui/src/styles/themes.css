@@ -33,59 +33,90 @@
     --palette-light: var(--hydro-primary);
     --palette-dark: #4cc2f1;
 
-    --dark-bg: color-mix(in srgb, var(--palette-dark) 6%, #000000);
-    --dark-card: color-mix(in srgb, var(--palette-dark) 7%, #0b0b0b);
-    --dark-color: #f5f5f5;
-    --dark-muted: #bcbcbc;
-    --dark-muted-bg: #444444;
+    --dark-bg: color-mix(in srgb, var(--palette-dark) 5%, #0b0d10);
+    --dark-card: color-mix(in srgb, var(--palette-dark) 7%, #12151b);
+    --dark-color: #f0f0ee;
+    --dark-muted: #9397a0;
+    --dark-muted-bg: #363942;
 
-    --light-card: #f5f5f5;
-    --light-color: #191919;
-    --light-muted: #919191;
-    --light-muted-bg: #7f7f7f;
+    --light-bg: #f8f8f6;
+    --light-card: #ffffff;
+    --light-color: #16171a;
+    --light-muted: #646872;
+    --light-muted-bg: #b8bcc4;
 
-    /* Derived tokens (dark default) */
+    /* Derived semantic tokens (dark default) */
     --primary-color: var(--palette-dark);
     --secondary-background-color: color-mix(
         in srgb,
-        var(--primary-color) 19%,
+        var(--primary-color) 16%,
         transparent
     );
-    --accent-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
+    --accent-color: color-mix(in srgb, var(--primary-color) 7%, transparent);
     --background-color: var(--dark-bg);
     --card-background-color: var(--dark-card);
+    --surface-subtle: color-mix(
+        in srgb,
+        var(--background-color) 93%,
+        var(--color)
+    );
     --muted-color: var(--dark-muted);
     --muted-background-color: var(--dark-muted-bg);
     --color: var(--dark-color);
+
+    /* Architectural hairline border tokens */
+    --border-color: color-mix(in srgb, var(--color) 14%, transparent);
+    --border-strong: color-mix(in srgb, var(--color) 28%, transparent);
+    --rule-color: color-mix(in srgb, var(--color) 10%, transparent);
 }
 
 /* Light theme override (OS preference unless forced dark, or explicit .light) */
 @media (prefers-color-scheme: light) {
     :root:not(.dark) {
         --primary-color: var(--palette-light);
-        --background-color: #0d0d0d;
+        --secondary-background-color: color-mix(
+            in srgb,
+            var(--primary-color) 14%,
+            transparent
+        );
+        --accent-color: color-mix(in srgb, var(--primary-color) 6%, transparent);
+        --background-color: var(--light-bg);
         --card-background-color: var(--light-card);
+        --surface-subtle: color-mix(
+            in srgb,
+            var(--background-color) 95%,
+            var(--color)
+        );
         --muted-color: var(--light-muted);
         --muted-background-color: var(--light-muted-bg);
         --color: var(--light-color);
-
-        background-color: var(--card-background-color);
+        --border-color: color-mix(in srgb, var(--color) 15%, transparent);
+        --border-strong: color-mix(in srgb, var(--color) 30%, transparent);
+        --rule-color: color-mix(in srgb, var(--color) 10%, transparent);
     }
 }
 
 html.light {
     --primary-color: var(--palette-light);
-    --background-color: #0d0d0d;
+    --secondary-background-color: color-mix(
+        in srgb,
+        var(--primary-color) 14%,
+        transparent
+    );
+    --accent-color: color-mix(in srgb, var(--primary-color) 6%, transparent);
+    --background-color: var(--light-bg);
     --card-background-color: var(--light-card);
+    --surface-subtle: color-mix(
+        in srgb,
+        var(--background-color) 95%,
+        var(--color)
+    );
     --muted-color: var(--light-muted);
     --muted-background-color: var(--light-muted-bg);
     --color: var(--light-color);
-
-    background-color: var(--card-background-color);
-}
-
-.light body {
-    background-color: var(--card-background-color);
+    --border-color: color-mix(in srgb, var(--color) 15%, transparent);
+    --border-strong: color-mix(in srgb, var(--color) 30%, transparent);
+    --rule-color: color-mix(in srgb, var(--color) 10%, transparent);
 }
 
 /* Canonical Elements: official Genshin elemental icon colors on dark, contrast-tuned on light */
@@ -126,25 +157,27 @@ html.abyss {
 html.monochrome {
     --palette-light: #171717;
     --palette-dark: #e5e5e5;
-    --light-card: #fafafa;
+    --light-bg: #fafafa;
+    --light-card: #ffffff;
     --light-color: #111111;
-    --light-muted: #6b6b6b;
+    --light-muted: #5c5c5c;
     --light-muted-bg: #a3a3a3;
-    --dark-bg: #050505;
-    --dark-card: #111111;
+    --dark-bg: #0a0a0a;
+    --dark-card: #141414;
     --dark-color: #f5f5f5;
-    --dark-muted: #9e9e9e;
+    --dark-muted: #9a9a9a;
     --dark-muted-bg: #3a3a3a;
 }
 html.paper {
     --palette-light: #8c4a27;
     --palette-dark: #d49a6a;
-    --light-card: #f4ecd8;
+    --light-bg: #f4ecd8;
+    --light-card: #fbf6ea;
     --light-color: #2b2118;
     --light-muted: #6b5947;
     --light-muted-bg: #b8a68e;
-    --dark-bg: #14100c;
-    --dark-card: #1e1812;
+    --dark-bg: #17120d;
+    --dark-card: #211a13;
     --dark-color: #ece2d0;
     --dark-muted: #a89882;
     --dark-muted-bg: #42372c;
@@ -152,12 +185,13 @@ html.paper {
 html.gruvbox {
     --palette-light: #af3a03;
     --palette-dark: #fe8019;
-    --light-card: #fbf1c7;
+    --light-bg: #fbf1c7;
+    --light-card: #f2e5bc;
     --light-color: #3c3836;
-    --light-muted: #7c6f64;
+    --light-muted: #665c54;
     --light-muted-bg: #bdae93;
-    --dark-bg: #1d2021;
-    --dark-card: #282828;
+    --dark-bg: #222425;
+    --dark-card: #2c2d2e;
     --dark-color: #ebdbb2;
     --dark-muted: #a89984;
     --dark-muted-bg: #504945;
@@ -165,11 +199,12 @@ html.gruvbox {
 html.nord {
     --palette-light: #5e81ac;
     --palette-dark: #88c0d0;
-    --light-card: #eceff4;
+    --light-bg: #eceff4;
+    --light-card: #f7f9fc;
     --light-color: #2e3440;
-    --light-muted: #5f6c82;
+    --light-muted: #566379;
     --light-muted-bg: #c8d0e0;
-    --dark-bg: #242933;
+    --dark-bg: #262c37;
     --dark-card: #2e3440;
     --dark-color: #eceff4;
     --dark-muted: #a5b1c2;
@@ -178,12 +213,13 @@ html.nord {
 html.catppuccin {
     --palette-light: #8839ef;
     --palette-dark: #cba6f7;
-    --light-card: #eff1f5;
+    --light-bg: #eff1f5;
+    --light-card: #fafbfd;
     --light-color: #4c4f69;
     --light-muted: #6c6f85;
     --light-muted-bg: #bcc0cc;
-    --dark-bg: #181825;
-    --dark-card: #1e1e2e;
+    --dark-bg: #1a1a28;
+    --dark-card: #222234;
     --dark-color: #cdd6f4;
     --dark-muted: #a6adc8;
     --dark-muted-bg: #45475a;
@@ -191,12 +227,13 @@ html.catppuccin {
 html.bubblegum {
     --palette-light: #d63384;
     --palette-dark: #ff7eb6;
-    --light-card: #fff0f6;
+    --light-bg: #fff2f8;
+    --light-card: #ffffff;
     --light-color: #3d172c;
-    --light-muted: #82516c;
+    --light-muted: #7a4c66;
     --light-muted-bg: #e6bdd0;
-    --dark-bg: #170b14;
-    --dark-card: #241220;
+    --dark-bg: #1a0d17;
+    --dark-card: #261422;
     --dark-color: #fce7f3;
     --dark-muted: #c99bb8;
     --dark-muted-bg: #522b47;
@@ -204,12 +241,13 @@ html.bubblegum {
 html.phosphor {
     --palette-light: #15803d;
     --palette-dark: #33ff66;
-    --light-card: #f1f7f2;
+    --light-bg: #f1f7f2;
+    --light-card: #fafdfb;
     --light-color: #102418;
-    --light-muted: #4a6b56;
+    --light-muted: #42634e;
     --light-muted-bg: #b7d1be;
-    --dark-bg: #040a05;
-    --dark-card: #0a160c;
+    --dark-bg: #060d07;
+    --dark-card: #0c190e;
     --dark-color: #d8ffe1;
     --dark-muted: #74b384;
     --dark-muted-bg: #1e3d26;
@@ -217,12 +255,13 @@ html.phosphor {
 html.synthwave {
     --palette-light: #d9385a;
     --palette-dark: #ff7a70;
-    --light-card: #faf2f6;
+    --light-bg: #faf2f6;
+    --light-card: #ffffff;
     --light-color: #241433;
-    --light-muted: #6d5680;
+    --light-muted: #655078;
     --light-muted-bg: #d9c7e6;
-    --dark-bg: #120a21;
-    --dark-card: #1c1133;
+    --dark-bg: #150c27;
+    --dark-card: #20133a;
     --dark-color: #f5e9ff;
     --dark-muted: #b29cc9;
     --dark-muted-bg: #3d2966;
@@ -230,12 +269,13 @@ html.synthwave {
 html.matcha {
     --palette-light: #4d7835;
     --palette-dark: #a7c080;
-    --light-card: #f4f6ee;
+    --light-bg: #f4f6ee;
+    --light-card: #fbfcf8;
     --light-color: #263028;
-    --light-muted: #5f6e62;
+    --light-muted: #58665b;
     --light-muted-bg: #c7d1c0;
-    --dark-bg: #232a2e;
-    --dark-card: #2d353b;
+    --dark-bg: #242b2f;
+    --dark-card: #2e373d;
     --dark-color: #d3c6aa;
     --dark-muted: #9da9a0;
     --dark-muted-bg: #475258;
@@ -243,12 +283,13 @@ html.matcha {
 html.rose-pine {
     --palette-light: #b4637a;
     --palette-dark: #ebbcba;
-    --light-card: #faf4ed;
+    --light-bg: #faf4ed;
+    --light-card: #fffaf3;
     --light-color: #575279;
     --light-muted: #797593;
     --light-muted-bg: #dfdad9;
     --dark-bg: #191724;
-    --dark-card: #1f1d2e;
+    --dark-card: #222033;
     --dark-color: #e0def4;
     --dark-muted: #908caa;
     --dark-muted-bg: #403d52;
@@ -256,12 +297,13 @@ html.rose-pine {
 html.tokyo-night {
     --palette-light: #2e7de9;
     --palette-dark: #7aa2f7;
-    --light-card: #eef0f7;
+    --light-bg: #eef0f7;
+    --light-card: #f9fafe;
     --light-color: #28304d;
-    --light-muted: #5c6687;
+    --light-muted: #566080;
     --light-muted-bg: #c4c9de;
-    --dark-bg: #16161e;
-    --dark-card: #1a1b26;
+    --dark-bg: #171822;
+    --dark-card: #1f212e;
     --dark-color: #c0caf5;
     --dark-muted: #828bb8;
     --dark-muted-bg: #3b4261;
@@ -269,12 +311,13 @@ html.tokyo-night {
 html.solarized {
     --palette-light: #1e827b;
     --palette-dark: #2aa198;
-    --light-card: #fdf6e3;
-    --light-color: #42535a;
-    --light-muted: #657b83;
+    --light-bg: #fdf6e3;
+    --light-card: #f6eedb;
+    --light-color: #3c4d54;
+    --light-muted: #5d727a;
     --light-muted-bg: #d9d1bc;
-    --dark-bg: #00212b;
-    --dark-card: #002b36;
+    --dark-bg: #002630;
+    --dark-card: #04323f;
     --dark-color: #eee8d5;
     --dark-muted: #839496;
     --dark-muted-bg: #073642;
@@ -282,12 +325,13 @@ html.solarized {
 html.crimson {
     --palette-light: #b91c1c;
     --palette-dark: #f04458;
-    --light-card: #faf6f6;
+    --light-bg: #faf6f6;
+    --light-card: #ffffff;
     --light-color: #1f1215;
-    --light-muted: #6e565a;
+    --light-muted: #664f53;
     --light-muted-bg: #decbcb;
-    --dark-bg: #0b0608;
-    --dark-card: #160c0f;
+    --dark-bg: #0e070a;
+    --dark-card: #180d11;
     --dark-color: #f5ecee;
     --dark-muted: #b3989e;
     --dark-muted-bg: #3d2128;
@@ -295,12 +339,13 @@ html.crimson {
 html.kanagawa {
     --palette-light: #9b6420;
     --palette-dark: #dca561;
-    --light-card: #f2ecbc;
-    --light-color: #434354;
-    --light-muted: #686878;
+    --light-bg: #f2ecbc;
+    --light-card: #f8f3cd;
+    --light-color: #3c3c4c;
+    --light-muted: #626272;
     --light-muted-bg: #d5cea3;
-    --dark-bg: #16161d;
-    --dark-card: #1f1f28;
+    --dark-bg: #191921;
+    --dark-card: #22222d;
     --dark-color: #dcd7ba;
     --dark-muted: #9e9b89;
     --dark-muted-bg: #363646;
@@ -312,8 +357,8 @@ html.custom {
 
 /* Abyssal Rift / Void distortion effects when Abyss is active */
 html.abyss.dark {
-    --dark-bg: #05020d;
-    --dark-card: #100821;
+    --dark-bg: #090416;
+    --dark-card: #120926;
 }
 
 html.abyss.dark body::before {
@@ -368,13 +413,11 @@ html.abyss.dark :is(h1, h2, h3, .logo) {
 
 html.abyss.dark .card {
     border-color: color-mix(in srgb, var(--primary-color) 42%, transparent);
-    box-shadow:
-        0 0 28px -8px color-mix(in srgb, var(--primary-color) 45%, transparent),
-        inset 0 0 22px -10px color-mix(in srgb, var(--primary-color) 35%, transparent);
 }
 
 html.abyss.dark :is(a:hover, .btn:hover) {
-    text-shadow: 0 0 12px color-mix(in srgb, var(--primary-color) 70%, transparent);
+    text-shadow: 0 0 12px
+        color-mix(in srgb, var(--primary-color) 70%, transparent);
 }
 
 html.abyss.light body::before {

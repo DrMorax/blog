@@ -1,68 +1,48 @@
 ---
-import Calendar from "../icons/Calendar.astro";
-import Tag from "../icons/Tag.astro";
-
 const { post } = Astro.props;
+const [year, month = "01", day = "01"] = String(post.data.date).split("-");
+const normalizedDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
 ---
 
 <div class="meta">
-    <section class="date">
-        <div class="icon">
-            <Calendar />
-        </div>
-        <p
-            style="font-weight: bold; font-size: small; margin: 0; padding: 0 0.6rem; color: var(--muted-color)"
-        >
-            {post.data.date}
-        </p>
-    </section>
-    <section class="tags">
-        <div class="icon">
-            <Tag />
-        </div>
-        {
-            post.data.tags.map((tag: string, i: number) => {
-                const slash = i + 1 < post.data.tags.length;
-                return (
-                    <Fragment key={i}>
-                        <a
-                            style="font-size: small; padding: 0.6rem; color: var(--muted-color);"
-                            class="ghost"
-                            href={`/posts/${tag}`}
-                        >
-                            {tag}
+    <time class="meta-date" datetime={normalizedDate}>{normalizedDate}</time>
+    {
+        post.data.tags?.length > 0 && (
+            <ul class="meta-tags" aria-label="Post tags">
+                {post.data.tags.map((tag: string) => (
+                    <li>
+                        <a class="tag" href={`/posts/${encodeURIComponent(tag)}`}>
+                            #{tag.replaceAll("-", " ")}
                         </a>
-                        <div style="display: inline; user-select: none; margin: 0;">
-                            {slash ? "/" : null}
-                        </div>
-                    </Fragment>
-                );
-            })
-        }
-    </section>
+                    </li>
+                ))}
+            </ul>
+        )
+    }
 </div>
 
 <style is:inline>
     .meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        margin: 0.5rem 0;
-    }
-
-    .meta .icon {
-        height: 1.5rem;
-        width: 1.5rem;
-        color: var(--primary-color);
-        background-color: var(--secondary-background-color);
-        border-radius: var(--border-rounded);
-        padding: 0.25rem;
-        border-radius: 0.25rem;
-    }
-
-    .meta section {
-        display: flex;
-        gap: 0.3rem;
         align-items: center;
+        gap: 0.5rem 0.9rem;
+        margin: 0;
+    }
+
+    .meta-date {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted-color);
+    }
+
+    .meta-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
     }
 </style>

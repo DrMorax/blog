@@ -751,6 +751,12 @@ export function initQuakeTerminal() {
   });
 
   toggler?.addEventListener("click", toggleTerminal);
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest("[data-open-terminal]")) {
+      toggleTerminal();
+    }
+  });
   closeBtn?.addEventListener("click", closeTerminal);
   backdrop.addEventListener("click", closeTerminal);
   panicReboot?.addEventListener("click", closeKernelPanic);

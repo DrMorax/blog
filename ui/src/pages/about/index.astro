@@ -16,6 +16,11 @@ const personJsonLd = {
 ---
 
 <Base title="About | Morax" description={description} jsonLd={personJsonLd}>
+    <header class="section-bar">
+        <div class="section-bar-label">About</div>
+        <span class="section-bar-meta">BAGHDAD, IQ</span>
+    </header>
+
     <PageSpread>
         <h1>
             Hi, I'm <em>Morax</em> :3
@@ -36,53 +41,92 @@ const personJsonLd = {
         </p>
 
         <aside slot="side" class="about-reading">
-            <h2>On the blog</h2>
-            <p>
+            <p class="eyebrow">On the blog</p>
+            <p class="about-side-copy">
                 I’m aiming for about 80% tech and 20% whatever. For now, here
                 are two movies I wrote about:
             </p>
             <ul>
                 <li>
-                    <a href="/post/hackers-1995">Hackers (1995)</a>
+                    <a href="/post/hackers-1995">
+                        <span>Hackers (1995)</span>
+                        <span class="about-arrow" aria-hidden="true">→</span>
+                    </a>
                 </li>
                 <li>
                     <a href="/post/chainsaw-man-reze-arc">
-                        Chainsaw Man: Reze Arc
+                        <span>Chainsaw Man: Reze Arc</span>
+                        <span class="about-arrow" aria-hidden="true">→</span>
                     </a>
                 </li>
             </ul>
             <div class="about-clock">
-                <IraqClock />
+                <IraqClock label="Baghdad // Local" />
             </div>
         </aside>
     </PageSpread>
+
     <style is:inline>
+        .about-side-copy {
+            margin-top: 0;
+            font-size: 0.94rem;
+            color: color-mix(in srgb, var(--color) 76%, var(--muted-color));
+        }
+
         .about-reading ul {
             padding: 0;
-            margin: 1rem 0 0;
+            margin: 1.1rem 0 0;
             list-style: none;
+            border-top: 1px solid var(--border-color);
         }
+
         .about-reading li {
-            border-top: 1px solid var(--secondary-background-color);
+            border-bottom: 1px solid var(--rule-color);
         }
+
         .about-reading a {
-            display: block;
-            padding-block: 0.75rem;
-            color: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-block: 0.8rem;
+            color: var(--color);
             font-weight: 600;
-            text-underline-offset: 0.2em;
-            text-decoration-color: var(--primary-color);
+            text-decoration: none;
         }
-        .about-reading a:hover {
-            text-decoration-color: currentColor;
+
+        .about-reading .about-arrow {
+            font-family: var(--font-mono);
+            color: var(--muted-color);
         }
+
+        .about-reading a:is(:hover, :focus-visible) {
+            color: var(--primary-color);
+        }
+
+        .about-reading a:is(:hover, :focus-visible) .about-arrow {
+            color: var(--primary-color);
+        }
+
         .about-clock {
-            margin-top: 1.25rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--secondary-background-color);
+            margin-top: 1.35rem;
         }
+
         .about-clock .iraq-clock {
             margin-top: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .about-reading a,
+            .about-reading .about-arrow {
+                transition:
+                    color 120ms ease-out,
+                    transform 140ms ease-out;
+            }
+
+            .about-reading a:hover .about-arrow {
+                transform: translateX(3px);
+            }
         }
     </style>
 </Base>

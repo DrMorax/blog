@@ -25,6 +25,8 @@ const dateLabel = new Intl.DateTimeFormat("en", {
     dateStyle: "long",
     timeZone: "UTC",
 }).format(new Date(published));
+const wordCount = (post.body ?? "").trim().split(/\s+/).filter(Boolean).length;
+const readingTime = Math.max(1, Math.floor(wordCount / 130));
 
 const ogImagePath = `/blog/${post.id}/cover.jpg`;
 const siteURL = Astro.site ?? new URL("https://morax.dev");
@@ -66,42 +68,75 @@ const articleJsonLd = {
     modifiedTime={updated}
     jsonLd={articleJsonLd}
 >
-    <article class="post-article card">
-        <header class="post-heading">
-            <h1>{post.data.title}</h1>
-            <p class="post-deck">{post.data.description}</p>
+    <article class:list={["post-article", { "has-sections": sections.length > 0 }]}>
+        <div class="section-bar post-topbar">
+            <a class="post-back" href="/posts">
+                <span aria-hidden="true">←</span> All posts
+            </a>
             <div class="post-details">
                 <time datetime={published}>{dateLabel}</time>
+                <span class="post-dot" aria-hidden="true">/</span>
+                <span>{readingTime} min read</span>
                 <span
                     class="post-visitors"
                     data-post-slug={post.id}
                     data-api-url={API_URL}
                     hidden
                 ></span>
-                {post.data.tags.length > 0 && (
-                    <ul aria-label="Post tags">
-                        {post.data.tags.map((tag) => (
-                            <li><a href={`/posts/${encodeURIComponent(tag)}`}>#{tag.replaceAll("-", " ")}</a></li>
-                        ))}
-                    </ul>
-                )}
             </div>
-        </header>
-        {sections.length > 0 && (
-            <nav class="post-sections" aria-label="Section links">
-                <ul>
-                    {sections.map(({ slug, text }) => (
-                        <li><a href={`#${slug}`}>{text}</a></li>
-                    ))}
-                </ul>
-            </nav>
-        )}
-
-        <div class="post-prose">
-            <rendered.Content />
         </div>
+
+        <div class="post-grid">
+            <div class="post-column">
+                <header class="post-heading">
+                    <div class="post-heading-inner">
+                        {post.data.tags.length > 0 && (
+                            <ul class="post-tag-list" aria-label="Post tags">
+                                {post.data.tags.map((tag) => (
+                                    <li>
+                                        <a
+                                            class="tag"
+                                            href={`/posts/${encodeURIComponent(tag)}`}
+                                        >
+                                            #{tag.replaceAll("-", " ")}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <h1>{post.data.title}</h1>
+                        <p class="post-deck">{post.data.description}</p>
+                    </div>
+                </header>
+
+                <div class="post-prose">
+                    <rendered.Content />
+                </div>
+            </div>
+
+            {sections.length > 0 && (
+                <aside class="post-sections-rail" aria-label="Table of contents">
+                    <nav class="post-sections" aria-label="Section links">
+                        <p class="post-sections-label">On this page</p>
+                        <ul>
+                            {sections.map(({ slug, text, depth }) => (
+                                <li data-depth={depth}>
+                                    <a href={`#${slug}`}>{text}</a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+                </aside>
+            )}
+        </div>
+
         <footer class="post-end">
-            <a href="/posts"><span aria-hidden="true">← </span>All posts</a>
+            <a class="post-end-link" href="/posts">
+                <span aria-hidden="true">←</span> All posts
+            </a>
+            <a class="post-end-link" href="/guest">
+                Sign the guestbook <span aria-hidden="true">→</span>
+            </a>
         </footer>
     </article>
 </Base>

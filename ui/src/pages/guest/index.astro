@@ -8,95 +8,154 @@ import { API_URL } from "@/config";
     title="Guestbook | Morax"
     description="Sign the Morax guestbook and leave a note."
 >
+    <header class="section-bar">
+        <div class="section-bar-label">Guestbook</div>
+        <span class="section-bar-meta">Leave a note</span>
+    </header>
+
     <PageSpread>
         <h1>Guestbook</h1>
-        <p>Glad you stopped by. Leave a note to say hi!</p>
+        <p class="guest-intro">Glad you stopped by. Leave a note to say hi!</p>
         <form id="guestbook-form" action={`${API_URL}/guestbook`} method="post">
-            <label for="name">
-                Name <span>(optional)</span>
-            </label>
-            <input
-                type="text"
-                name="name"
-                id="name"
-                minlength="3"
-                maxlength="32"
-                autocomplete="nickname"
-            />
-            <label for="message">Message</label>
-            <textarea name="message" id="message" required></textarea>
-            <button type="submit">Sign the guestbook</button>
+            <div class="field">
+                <label for="name">
+                    Name <span>(optional)</span>
+                </label>
+                <input
+                    type="text"
+                    name="name"
+                    id="name"
+                    minlength="3"
+                    maxlength="32"
+                    autocomplete="nickname"
+                    placeholder="Anon"
+                />
+            </div>
+            <div class="field">
+                <label for="message">Message</label>
+                <textarea
+                    name="message"
+                    id="message"
+                    required
+                    placeholder="Write something..."
+                ></textarea>
+            </div>
+            <button type="submit" class="btn">Sign the guestbook →</button>
             <p id="form-status" role="status"></p>
         </form>
 
-        <section slot="side" class="guest-notes">
+        <section slot="side" class="guest-notes" aria-label="Guestbook entries">
+            <p class="eyebrow">Recent notes</p>
             <div id="messages-list">
-                <p>Loading notes…</p>
+                <p class="guest-loading">Loading notes…</p>
             </div>
         </section>
     </PageSpread>
+
     <style is:inline>
+        .guest-intro {
+            color: color-mix(in srgb, var(--color) 76%, var(--muted-color));
+        }
+
         #guestbook-form {
             margin-top: 1.5rem;
-            gap: 0.5rem;
+            display: grid;
+            gap: 1.05rem;
         }
+
+        #guestbook-form .field {
+            display: grid;
+            gap: 0.4rem;
+        }
+
         #guestbook-form label {
-            font-weight: 650;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--color);
         }
+
         #guestbook-form label span {
-            font-size: 0.9em;
             font-weight: 400;
+            color: var(--muted-color);
+            text-transform: none;
+            letter-spacing: 0.02em;
         }
+
         #guestbook-form :is(input, textarea) {
             box-sizing: border-box;
             width: 100%;
-            margin-bottom: 0.65rem;
-            padding: 0.7rem;
-            border: 1px solid color-mix(in srgb, var(--color) 45%, transparent);
+            padding: 0.72rem 0.85rem;
+            border: 1px solid var(--border-strong);
+            border-radius: 0;
             background: var(--card-background-color);
             color: var(--color);
             font: inherit;
+            font-size: 0.96rem;
         }
+
         #guestbook-form textarea {
-            min-height: 7rem;
+            min-height: 7.5rem;
             resize: vertical;
         }
+
         #guestbook-form button {
             justify-self: start;
-            padding: 0.7rem 1rem;
-            border: 0;
-            border-radius: 0.6rem;
-            background: var(--color);
-            color: var(--card-background-color);
-            font: inherit;
-            font-weight: 700;
-            cursor: pointer;
         }
-        #guestbook-form button:hover {
-            text-decoration: underline;
-        }
-        #form-status:empty {
+
+        #form-status {
             margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--primary-color);
         }
+
+        #form-status:empty {
+            display: none;
+        }
+
+        .guest-notes .guest-loading {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--muted-color);
+        }
+
         .guest-notes #messages-list {
             display: grid;
-            gap: 0.65rem;
+            gap: 0.75rem;
         }
+
         .guest-notes .message {
             min-width: 0;
-            padding: 1rem;
+            padding: 0.95rem 1rem;
+            border: 1px solid var(--border-color);
+            border-inline-start: 2px solid var(--primary-color);
+            border-radius: 0;
+            background: var(--card-background-color);
         }
+
         .guest-notes .message h3 {
-            font-size: 1rem;
-            margin-bottom: 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            margin: 0 0 0.45rem;
         }
+
         .guest-notes .message div {
-            line-height: 1.5;
+            font-size: 0.94rem;
+            line-height: 1.55;
             overflow-x: auto;
         }
+
         .guest-notes .message img {
             max-width: 100%;
             height: auto;
+            border: 1px solid var(--border-color);
         }
     </style>
 </Base>

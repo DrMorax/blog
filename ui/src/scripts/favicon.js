@@ -18,7 +18,7 @@ export function updateFavicon() {
 
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2466 2466">` +
-    `<rect x="48" y="48" width="2370" height="2370" rx="460" fill="${cardBg}" stroke="${primary}" stroke-opacity="0.45" stroke-width="96"/>` +
+    `<rect x="48" y="48" width="2370" height="2370" rx="0" fill="${cardBg}" stroke="${primary}" stroke-opacity="0.6" stroke-width="96"/>` +
     `<g transform="translate(246.6 671.4) scale(0.8)">${coloredPaths}</g>` +
     `</svg>`;
 

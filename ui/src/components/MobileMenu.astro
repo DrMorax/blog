@@ -3,13 +3,14 @@ import { links } from "@/config";
 import Menu from "./reusable/Menu.astro";
 ---
 
-<div class="wrapper">
-    <Menu links={links}>
+<div class="mobile-menu-host">
+    <Menu>
         <fragment slot="content">
             <div class="menu card">
+                <div class="mobile-menu-head">Navigation</div>
                 {
                     links.nav.map((link) => (
-                        <a class="ghost link" href={link.href}>
+                        <a class="ghost link mobile-nav-link" href={link.href}>
                             /{link.name}
                         </a>
                     ))
@@ -17,60 +18,78 @@ import Menu from "./reusable/Menu.astro";
             </div>
         </fragment>
 
-        <fragment slot="toggle" class="menu-toggle">
-            <div class="menu-rectangle"></div>
-            <div class="menu-rectangle"></div>
-            <div class="menu-rectangle"></div>
+        <fragment slot="toggle">
+            <span class="hamburger" aria-hidden="true">
+                <span class="menu-rectangle"></span>
+                <span class="menu-rectangle"></span>
+                <span class="menu-rectangle"></span>
+            </span>
         </fragment>
     </Menu>
 </div>
 
 <style>
-    .wrapper {
-        display: none;
+    .mobile-menu-host {
+        display: flex;
+        align-items: stretch;
+        height: 100%;
     }
 
     .menu {
         display: flex;
         position: absolute;
         flex-direction: column;
-        top: 0.5rem;
-        inset-inline-start: 0;
+        top: 1px;
+        inset-inline-start: 0.75rem;
         box-sizing: border-box;
-        width: min(11.5rem, calc(100vw - 1.5rem));
+        width: min(14.5rem, calc(100vw - 1rem));
+        padding: 0;
         background-color: var(--card-background-color);
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
     }
 
-    .menu a {
-        border-radius: calc(var(--border-rounded) - 0.3rem);
-        padding: 1rem;
+    .mobile-menu-head {
+        padding: 0.55rem 0.9rem;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--surface-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted-color);
     }
 
-    @media (max-width: 56rem) {
-        .wrapper {
-            display: block;
-        }
+    .mobile-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.85rem 0.9rem;
+        border-bottom: 1px solid var(--rule-color);
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
 
-        .menu-toggle {
-            display: flex;
-            flex-direction: column;
-            height: fit-content;
-            gap: 0.3rem;
-        }
+    .mobile-nav-link:last-child {
+        border-bottom: 0;
+    }
 
-        .wrapper:hover {
-            .menu-rectangle {
-                background-color: var(--primary-color);
-            }
-        }
+    .hamburger {
+        display: flex;
+        flex-direction: column;
+        gap: 0.28rem;
+        width: 1.35rem;
+    }
 
-        .menu-rectangle {
-            display: block;
-            background-color: var(--color);
-            height: 0.2rem;
-            width: 2rem;
-            border-radius: 8px;
-            transition: all 0.1s ease-in;
-        }
+    .menu-rectangle {
+        display: block;
+        background-color: currentColor;
+        height: 2px;
+        width: 100%;
+        border-radius: 0;
     }
 </style>

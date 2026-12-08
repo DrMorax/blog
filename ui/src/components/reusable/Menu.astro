@@ -1,9 +1,9 @@
 <div class="wrapper" dir="ltr">
-    <div class="menu-toggle ghost menuToggler">
+    <div class="menu-toggle ghost menuToggler" role="button" tabindex="0" aria-haspopup="true">
         <slot name="toggle" />
     </div>
 
-    <div class="fade-slide-hidden menu-dropdown" id="menuWrapper" style="z-index: 10;">
+    <div class="fade-slide-hidden menu-dropdown" id="menuWrapper" style="z-index: 45;">
         <slot name="content" />
     </div>
 
@@ -13,21 +13,47 @@
 <style>
     .wrapper {
         position: relative;
+        display: flex;
+        align-items: stretch;
+        height: 100%;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 0 1rem;
     }
 
     .menu-dropdown {
         inset-inline: 0;
         top: 100%;
     }
+
+    @media (max-width: 30rem) {
+        .menu-toggle {
+            padding: 0 0.75rem;
+        }
+    }
 </style>
 
 <script>
     const menuTogglers = document.querySelectorAll<HTMLElement>(".menuToggler");
 
+    const setMenuOpen = (
+        menu: HTMLElement,
+        overlay: HTMLElement,
+        open: boolean,
+    ): void => {
+        menu.classList.toggle("fade-slide-show", open);
+        overlay.classList.toggle("show", open);
+        overlay.classList.toggle("hidden", !open);
+    };
+
     const toggleMenu = (menu: HTMLElement, overlay: HTMLElement): void => {
-        menu.classList.toggle("fade-slide-show");
-        overlay.classList.toggle("show");
-        overlay.classList.toggle("hidden");
+        const nextOpen = !menu.classList.contains("fade-slide-show");
+        setMenuOpen(menu, overlay, nextOpen);
     };
 
     menuTogglers.forEach((toggler: HTMLElement) => {
@@ -45,15 +71,23 @@
             toggleMenu(menu, overlay);
         });
 
+        toggler.addEventListener("keydown", (e: KeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleMenu(menu, overlay);
+            }
+        });
+
         overlay.addEventListener("click", () => {
-            toggleMenu(menu, overlay);
+            setMenuOpen(menu, overlay, false);
         });
 
         menu.querySelectorAll<HTMLElement>(
             "a, button:not([data-menu-keep-open]), .ghost:not([data-menu-keep-open])",
         ).forEach((element) => {
             element.addEventListener("click", () => {
-                toggleMenu(menu, overlay);
+                setMenuOpen(menu, overlay, false);
             });
         });
     });
@@ -78,8 +112,19 @@
                     !menu.contains(target) &&
                     !toggler.contains(target)
                 ) {
-                    toggleMenu(menu, overlay);
+                    setMenuOpen(menu, overlay, false);
                 }
+            });
+    });
+
+    document.addEventListener("keydown", (e: KeyboardEvent) => {
+        if (e.key !== "Escape") return;
+        document
+            .querySelectorAll<HTMLElement>("#menuWrapper.fade-slide-show")
+            .forEach((menu) => {
+                const wrapper = menu.closest(".wrapper") as HTMLElement | null;
+                const overlay = wrapper?.querySelector<HTMLElement>(".overlay");
+                if (overlay) setMenuOpen(menu, overlay, false);
             });
     });
 </script>

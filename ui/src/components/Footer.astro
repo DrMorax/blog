@@ -2,28 +2,114 @@
 
 ---
 
-<footer>
-    <hr />
-    <i class="footer-quote">Pray for a world where children become wolves</i>
+<footer class="colophon">
+    <div class="colophon-inner">
+        <div class="colophon-quote">
+            <span class="colophon-mark" aria-hidden="true">//</span>
+            <i class="footer-quote">Pray for a world where children become wolves</i>
+        </div>
+        <div class="colophon-links" aria-label="Footer utilities">
+            <a href="/rss.xml" class="colophon-item" data-barba-prevent>RSS</a>
+            <a href="/posts" class="colophon-item">Archive</a>
+            <button type="button" class="colophon-item" data-open-terminal>
+                Terminal [~]
+            </button>
+            <button
+                type="button"
+                class="colophon-item"
+                data-scroll-top
+                aria-label="Scroll back to top"
+            >
+                ↑ Top
+            </button>
+        </div>
+    </div>
 </footer>
 
+<script>
+    document.querySelectorAll("[data-scroll-top]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const reduced = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+            window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        });
+    });
+</script>
+
 <style>
-    footer {
+    .colophon {
+        margin-top: auto;
+        width: 100%;
+        border-top: 1px solid var(--border-color);
         color: var(--muted-color);
-        text-align: center;
-        margin: 0.75rem 0 1.25rem;
-        padding-inline: 0.75rem;
     }
 
-    footer hr {
-        border-style: dashed;
-        color: var(--accent-color);
-        width: 75%;
-        margin-bottom: 1rem;
+    .colophon-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        width: 100%;
+        max-width: var(--max-page-width);
+        margin-inline: auto;
+        padding: 1.25rem var(--gutter);
+    }
+
+    .colophon-quote {
+        display: flex;
+        align-items: baseline;
+        gap: 0.55rem;
+    }
+
+    .colophon-mark {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--primary-color);
     }
 
     .footer-quote {
         display: block;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+        line-height: 1.45;
+    }
+
+    .colophon-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .colophon-item {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted-color);
+        padding: 0.3rem 0.55rem;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .colophon-item:is(:hover, :focus-visible) {
+        color: var(--primary-color);
+        border-color: var(--border-color);
+        background-color: var(--card-background-color);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .colophon-item {
+            transition:
+                color 120ms ease-out,
+                border-color 120ms ease-out,
+                background-color 120ms ease-out;
+        }
     }
 </style>

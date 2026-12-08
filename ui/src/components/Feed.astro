@@ -1,48 +1,114 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import PostMeta from "@/components/reusable/PostMeta.astro";
 
 type BlogEntry = CollectionEntry<"blog">;
 
 interface Props {
     posts: BlogEntry[];
     heading?: string;
+    hasPageHeading?: boolean;
 }
 
-const { posts, heading = "Latest posts" } = Astro.props as Props;
+const {
+    posts,
+    heading = "Latest dispatches",
+    hasPageHeading = false,
+} = Astro.props as Props;
+
+const normalizeDate = (raw: string) => {
+    const [year, month = "01", day = "01"] = raw.split("-");
+    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+};
+
 let publishedPosts = posts.filter((p) => p.data.draft !== true);
 
 const processedPosts = publishedPosts.map((post) => {
-    const len = (post.body ?? "").split(/\s+/).length;
-    const time = Math.floor(len / 130);
-    return { ...post, wordCount: len, readingTime: time > 0 ? time : 1 };
+    const len = (post.body ?? "").trim().split(/\s+/).filter(Boolean).length;
+    const time = Math.max(1, Math.floor(len / 130));
+    return {
+        ...post,
+        normalizedDate: normalizeDate(post.data.date),
+        wordCount: len,
+        readingTime: time,
+    };
 });
 ---
 
-<div class="posts-wrapper">
-    <h1 class="feed-sr-only">{heading}</h1>
-    {
-        processedPosts.map((post, index) => (
-            <article class="card post onload-animation">
+<section class="feed-section" aria-label={heading}>
+    <header class="section-bar">
+        <div class="section-bar-label">{heading}</div>
+        <span class="section-bar-meta">
+            {processedPosts.length}{" "}
+            {processedPosts.length === 1 ? "Entry" : "Entries"}
+        </span>
+    </header>
+    {!hasPageHeading && <h1 class="feed-sr-only">{heading}</h1>}
+
+    <div class="posts-wrapper">
+        {processedPosts.map((post, index) => (
+            <article
+                class:list={[
+                    "post",
+                    { "post-lead": index === 0 },
+                    "onload-animation",
+                ]}
+            >
                 <div class="content">
-                    <div class="post-head">
-                        <a
-                            class="ghost link heading"
-                            href={`/post/${post.id}`}
-                        >
-                            <h2>{post.data.title}</h2>
-                        </a>
-                        <PostMeta post={post} />
+                    <div class="post-topline">
+                        <time datetime={post.normalizedDate}>
+                            {post.normalizedDate}
+                        </time>
+                        <span class="post-sep" aria-hidden="true">/</span>
+                        <span>{post.readingTime} min read</span>
+                        <span class="post-sep" aria-hidden="true">/</span>
+                        <span>{post.wordCount} words</span>
                     </div>
-                    <div class="post-body">
-                        <p class="post-description">{post.data.description}</p>
-                        <p class="post-stats">
-                            {post.wordCount} words • {post.readingTime}{" "}
-                            {post.readingTime === 1 ? "minute" : "minutes"}
+
+                    <div class="post-main">
+                        <h2>
+                            <a
+                                class="post-title-link"
+                                href={`/post/${post.id}`}
+                            >
+                                {post.data.title}
+                            </a>
+                        </h2>
+                        <p class="post-description">
+                            {post.data.description}
                         </p>
                     </div>
+
+                    <div class="post-foot">
+                        {post.data.tags.length > 0 && (
+                            <ul class="post-tags" aria-label="Post tags">
+                                {post.data.tags.map((tag: string) => (
+                                    <li>
+                                        <a
+                                            class="tag"
+                                            href={`/posts/${encodeURIComponent(tag)}`}
+                                        >
+                                            #{tag.replaceAll("-", " ")}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <a
+                            class="post-read-more"
+                            href={`/post/${post.id}`}
+                            aria-label={`Read ${post.data.title}`}
+                        >
+                            Read <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
                 </div>
-                <a class="cover-link" href={`/post/${post.id}`}>
+
+                <a
+                    class="cover-link"
+                    href={`/post/${post.id}`}
+                    tabindex="-1"
+                    aria-hidden="true"
+                >
                     <div class="cover">
                         <img
                             src={`/blog/${post.id}/cover.jpg`}
@@ -53,9 +119,9 @@ const processedPosts = publishedPosts.map((post) => {
                     </div>
                 </a>
             </article>
-        ))
-    }
-</div>
+        ))}
+    </div>
+</section>
 
 <style is:inline>
     .feed-sr-only {
@@ -70,82 +136,141 @@ const processedPosts = publishedPosts.map((post) => {
     .posts-wrapper {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        padding-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
     }
 
     .posts-wrapper .post {
+        position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) clamp(19rem, 38%, 27rem);
+        grid-template-columns: minmax(0, 1.35fr) clamp(18rem, 37%, 26rem);
         align-items: stretch;
-        padding: 0;
-        overflow: hidden;
+        gap: clamp(1.5rem, 3.2vw, 2.75rem);
+        padding-block: clamp(1.75rem, 3.4vw, 2.5rem);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .posts-wrapper .post:last-child {
+        border-bottom: 0;
     }
 
     .posts-wrapper .post .content {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 1.35rem;
+        gap: 1.25rem;
         min-width: 0;
-        padding: 1.5rem 1.75rem;
+        padding: 0;
     }
 
-    .posts-wrapper .post .post-head {
+    .posts-wrapper .post-lead .content {
+        padding-block: 0.25rem;
+    }
+
+    .posts-wrapper .post-topline {
         display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
-    }
-
-    .posts-wrapper .post .heading {
-        position: relative;
-        display: inline-block;
-        align-self: flex-start;
-        padding: 0.15rem 0.4rem;
-        margin-inline-start: -0.4rem;
-        border-radius: calc(var(--border-rounded) - 0.45rem);
-    }
-
-    .posts-wrapper .post .content h2 {
-        position: relative;
-        margin: 0;
-        font-size: clamp(1.45rem, 2.3vw, 1.95rem);
-        line-height: 1.2;
-    }
-
-    .posts-wrapper .post .meta {
-        margin: 0;
-        gap: 0.55rem 0.85rem;
-    }
-
-    .posts-wrapper .post .post-body {
-        display: flex;
-        flex-direction: column;
-        gap: 0.65rem;
-    }
-
-    .posts-wrapper .post .post-description {
-        margin: 0;
-        line-height: 1.6;
-        max-width: 58ch;
-        color: color-mix(in srgb, var(--color) 86%, var(--muted-color));
-    }
-
-    .posts-wrapper .post .post-stats {
-        margin: 0;
-        font-size: 0.88rem;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
         color: var(--muted-color);
+    }
+
+    .posts-wrapper .post-sep {
+        color: var(--border-strong);
+    }
+
+    .posts-wrapper .post-main {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .posts-wrapper .post h2 {
+        margin: 0;
+        font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+        line-height: 1.15;
+    }
+
+    .posts-wrapper .post-lead h2 {
+        font-size: clamp(1.65rem, 3.1vw, 2.35rem);
+    }
+
+    .posts-wrapper .post-title-link {
+        color: var(--color);
+        text-decoration: none;
+    }
+
+    .posts-wrapper .post-title-link:is(:hover, :focus-visible) {
+        color: var(--primary-color);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.18em;
+    }
+
+    .posts-wrapper .post-description {
+        margin: 0;
+        line-height: 1.65;
+        max-width: 58ch;
+        color: color-mix(in srgb, var(--color) 80%, var(--muted-color));
+    }
+
+    .posts-wrapper .post-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--rule-color);
+    }
+
+    .posts-wrapper .post-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .posts-wrapper .post-read-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color);
+        text-decoration: none;
+        margin-inline-start: auto;
+    }
+
+    .posts-wrapper .post-read-more:is(:hover, :focus-visible) {
+        color: var(--primary-color);
     }
 
     .posts-wrapper .post .cover-link {
         display: block;
-        height: 100%;
+        border: 1px solid var(--border-color);
+        background-color: var(--card-background-color);
         overflow: hidden;
     }
 
+    .posts-wrapper .post:hover .cover-link {
+        border-color: var(--primary-color);
+    }
+
     .posts-wrapper .post .cover {
+        position: relative;
         width: 100%;
         height: 100%;
-        min-height: 15rem;
+        min-height: 14.5rem;
     }
 
     .posts-wrapper .post img {
@@ -153,40 +278,39 @@ const processedPosts = publishedPosts.map((post) => {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 12% 100%);
-        filter: grayscale(1);
+        filter: grayscale(0.9) contrast(1.04);
     }
 
+    .posts-wrapper .post:hover img,
     .posts-wrapper .post .cover-link:is(:hover, :focus-visible) img {
-        filter: grayscale(0);
+        filter: grayscale(0) contrast(1);
     }
 
     @media (prefers-reduced-motion: no-preference) {
+        .posts-wrapper .post .cover-link {
+            transition: border-color 160ms ease-out;
+        }
+
         .posts-wrapper .post img {
-            transition: filter 200ms ease-out;
-        }
-    }
-
-    @media (min-width: 64rem) {
-        .posts-wrapper .post .content {
-            padding: 1.75rem 2.25rem;
+            transition:
+                filter 220ms ease-out,
+                transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .posts-wrapper .post .content h2::before {
-            content: "";
-            position: absolute;
-            inset-inline-start: -1rem;
-            top: 0.42em;
-            width: 0.28rem;
-            height: 1.1rem;
-            border-radius: 999px;
-            background-color: var(--primary-color);
+        .posts-wrapper .post-read-more span {
+            display: inline-block;
+            transition: transform 140ms ease-out;
+        }
+
+        .posts-wrapper .post-read-more:hover span {
+            transform: translateX(3px);
         }
     }
 
     @media (max-width: 56rem) {
         .posts-wrapper .post {
             grid-template-columns: minmax(0, 1fr);
+            gap: 1.25rem;
         }
 
         .posts-wrapper .post .cover-link {
@@ -199,13 +323,7 @@ const processedPosts = publishedPosts.map((post) => {
         }
 
         .posts-wrapper .post img {
-            clip-path: none;
             filter: none;
-        }
-
-        .posts-wrapper .post .content {
-            padding: 1.25rem 1.35rem 1.4rem;
-            gap: 1rem;
         }
     }
 </style>

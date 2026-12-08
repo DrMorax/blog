@@ -9,16 +9,17 @@ function readThemeColors() {
   const root = document.documentElement;
   const isLight = root.classList.contains("light");
   const styles = getComputedStyle(root);
-  const darkBg = styles.getPropertyValue("--background-color").trim() || "#0d0d0d";
-  const card = styles.getPropertyValue("--card-background-color").trim() || "#1a1a1a";
+  const bg = styles.getPropertyValue("--background-color").trim() || (isLight ? "#ecece8" : "#07080a");
+  const card = styles.getPropertyValue("--card-background-color").trim() || (isLight ? "#f9f9f7" : "#0e1014");
   return {
-    bg: isLight ? card : darkBg,
+    bg,
     card,
     grid:
+      styles.getPropertyValue("--border-color").trim() ||
       styles.getPropertyValue("--secondary-background-color").trim() ||
       "#262626",
-    primary: styles.getPropertyValue("--primary-color").trim() || "#3094eb",
-    text: styles.getPropertyValue("--color").trim() || (isLight ? "#191919" : "#f5f5f5"),
+    primary: styles.getPropertyValue("--primary-color").trim() || "#4cc2f1",
+    text: styles.getPropertyValue("--color").trim() || (isLight ? "#16171a" : "#f0f0ee"),
   };
 }
 
@@ -169,7 +170,7 @@ export function initNotFoundToy(container) {
     const colors = readThemeColors();
 
     // Background
-    ctx.fillStyle = colors.bg;
+    ctx.fillStyle = colors.card;
     ctx.fillRect(0, 0, size, size);
 
     // Subtle grid lines
@@ -190,33 +191,32 @@ export function initNotFoundToy(container) {
     }
     ctx.globalAlpha = 1;
 
-    // Elemental orb (food)
+    // Elemental shard (food) — crisp rotated diamond
     if (food) {
       const fx = food.x * cell + cell / 2;
       const fy = food.y * cell + cell / 2;
+      const r = cell * 0.34;
       ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(Math.PI / 4);
       ctx.fillStyle = colors.primary;
       ctx.shadowColor = colors.primary;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(fx, fy, cell * 0.33, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.shadowBlur = 8;
+      ctx.fillRect(-r, -r, r * 2, r * 2);
       ctx.restore();
     }
 
-    // Snake body
+    // Snake body — crisp sharp squares
     snake.forEach((seg, idx) => {
       const pad = idx === 0 ? 1.5 : 2.5;
-      const x = seg.x * cell + pad;
-      const y = seg.y * cell + pad;
-      const w = cell - pad * 2;
-      const alpha = Math.max(0.38, 1 - idx * 0.03);
+      const x = Math.round(seg.x * cell + pad);
+      const y = Math.round(seg.y * cell + pad);
+      const w = Math.max(2, Math.round(cell - pad * 2));
+      const alpha = Math.max(0.4, 1 - idx * 0.03);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = idx === 0 ? colors.primary : colors.text;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, w, idx === 0 ? 5 : 4);
-      ctx.fill();
+      ctx.fillRect(x, y, w, w);
       ctx.restore();
     });
 

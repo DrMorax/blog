@@ -107,24 +107,22 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
     </head>
     <body data-barba="wrapper">
         <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-        <header>
-            <Navbar />
-        </header>
-        <main>
-            <!-- Uncomment to return the banner -->
-            <!-- <div class="banner">
-                <img class="banner-image" id="heroBanner" alt="Banner image" />
-            </div> -->
-            <div
-                id="root"
-                tabindex="-1"
-                data-barba="container"
-                data-barba-namespace="default"
-            >
-                <slot />
-            </div>
-        </main>
-        <Footer />
+        <div class="site-shell">
+            <header>
+                <Navbar />
+            </header>
+            <main>
+                <div
+                    id="root"
+                    tabindex="-1"
+                    data-barba="container"
+                    data-barba-namespace="default"
+                >
+                    <slot />
+                </div>
+            </main>
+            <Footer />
+        </div>
         <QuakeTerminal />
         <div id="reaction-fx" class="reaction-fx-layer" aria-hidden="true"></div>
         <div

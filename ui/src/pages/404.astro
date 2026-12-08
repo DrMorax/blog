@@ -19,9 +19,13 @@ const publishedPosts = allPosts
     noindex={true}
 >
     <div class="not-found-page" data-not-found-toy>
+        <header class="section-bar">
+            <div class="section-bar-label">404</div>
+            <span class="section-bar-meta">Route missing</span>
+        </header>
+
         <PageSpread>
             <div class="not-found-copy">
-                <span class="not-found-code">404 · Route Missing</span>
                 <h1>What are you looking for?</h1>
                 <p>
                     That URL wandered off into the void. Play a round of
@@ -32,13 +36,13 @@ const publishedPosts = allPosts
                 <div class="not-found-actions">
                     <button
                         type="button"
-                        class="teleport-btn"
+                        class="btn teleport-btn"
                         data-teleport-btn
                         data-posts={JSON.stringify(publishedPosts)}
                     >
-                        ✦ Teleport me to a random post
+                        ✦ Teleport to random post
                     </button>
-                    <a class="home-link" href="/">Back home →</a>
+                    <a class="btn btn-outline home-link" href="/">Back home →</a>
                 </div>
                 <p
                     class="teleport-status"
@@ -64,17 +68,19 @@ const publishedPosts = allPosts
             >
                 <div class="snake-header">
                     <div>
-                        <h2>Elemental Snake</h2>
+                        <p class="eyebrow snake-eyebrow">Elemental Snake</p>
                         <p class="snake-state" data-snake-state>
                             Press Arrow / WASD or Start
                         </p>
                     </div>
                     <div class="snake-scores">
-                        <span>
-                            Score <strong data-snake-score>0</strong>
+                        <span class="score-cell">
+                            <span class="score-lbl">Score</span>
+                            <strong data-snake-score>0</strong>
                         </span>
-                        <span>
-                            Best <strong data-snake-best>0</strong>
+                        <span class="score-cell">
+                            <span class="score-lbl">Best</span>
+                            <strong data-snake-best>0</strong>
                         </span>
                     </div>
                 </div>
@@ -140,126 +146,118 @@ const publishedPosts = allPosts
     </div>
 
     <style is:inline>
-        .not-found-code {
-            display: inline-block;
-            margin-bottom: 0.65rem;
-            padding: 0.2rem 0.65rem;
-            border-radius: 999px;
-            background: var(--secondary-background-color);
-            color: var(--primary-color);
-            font-family: var(--font-heading);
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
+        .not-found-page {
+            display: flex;
+            flex-direction: column;
+            flex: 1 0 auto;
         }
+
         .not-found-copy p {
             line-height: 1.65;
-            color: color-mix(in srgb, var(--color) 80%, var(--muted-color));
+            color: color-mix(in srgb, var(--color) 78%, var(--muted-color));
         }
+
         .not-found-actions {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.75rem;
-            margin-top: 1.25rem;
+            gap: 0.6rem;
+            margin-top: 1.35rem;
         }
-        .teleport-btn {
-            padding: 0.72rem 1.15rem;
-            border: 1px solid var(--primary-color);
-            border-radius: calc(var(--border-rounded) - 0.35rem);
-            background: var(--color);
-            color: var(--card-background-color);
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 0.96rem;
-            cursor: pointer;
-        }
-        .teleport-btn:is(:hover, :focus-visible) {
-            background: var(--secondary-background-color);
-            color: var(--primary-color);
-            outline: 2px solid var(--primary-color);
-            outline-offset: 2px;
-        }
+
         .teleport-btn:disabled {
-            opacity: 0.75;
+            opacity: 0.7;
             cursor: wait;
         }
-        .home-link {
-            color: inherit;
-            font-weight: 600;
-            text-underline-offset: 0.2em;
-            text-decoration-color: var(--primary-color);
-        }
-        .home-link:is(:hover, :focus-visible) {
-            color: var(--primary-color);
-        }
+
         .teleport-status {
             min-height: 1.3rem;
-            margin: 0.6rem 0 0;
-            font-size: 0.88rem;
+            margin: 0.7rem 0 0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
             color: var(--primary-color);
-            font-style: italic;
         }
+
         .not-found-art {
-            margin: 1rem 0 0;
-            max-width: 17rem;
+            margin: 1.1rem 0 0;
+            max-width: 17.5rem;
         }
+
         .not-found-art img {
             display: block;
             width: 100%;
-            border-radius: calc(var(--border-rounded) - 0.2rem);
-            border: 1px solid var(--secondary-background-color);
+            border-radius: 0;
+            border: 1px solid var(--border-color);
         }
+
         .snake-arcade {
             display: flex;
             flex-direction: column;
-            gap: 0.9rem;
+            gap: 1rem;
         }
+
         .snake-header {
             display: flex;
             flex-wrap: wrap;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 0.6rem;
+            gap: 0.75rem;
         }
-        .snake-header h2 {
-            margin: 0;
-            font-size: 1.2rem;
+
+        .snake-eyebrow {
+            margin-bottom: 0.25rem;
         }
+
         .snake-state {
-            margin: 0.25rem 0 0;
-            font-size: 0.82rem;
-            color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--muted-color);
         }
+
         .snake-scores {
             display: flex;
-            gap: 0.85rem;
-            font-size: 0.85rem;
-            color: color-mix(in srgb, var(--color) 65%, var(--muted-color));
+            border: 1px solid var(--border-color);
+            background: var(--card-background-color);
         }
+
+        .score-cell {
+            display: flex;
+            align-items: baseline;
+            gap: 0.4rem;
+            padding: 0.32rem 0.6rem;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted-color);
+        }
+
+        .score-cell + .score-cell {
+            border-inline-start: 1px solid var(--border-color);
+        }
+
         .snake-scores strong {
-            font-family: var(--font-heading);
             font-variant-numeric: tabular-nums;
             color: var(--primary-color);
-            margin-inline-start: 0.2rem;
+            font-size: 0.88rem;
         }
+
         .snake-board-wrap {
             display: flex;
             justify-content: center;
         }
+
         .snake-canvas {
             width: min(100%, 21rem);
             aspect-ratio: 1 / 1;
             display: block;
-            border-radius: calc(var(--border-rounded) - 0.25rem);
+            border-radius: 0;
             border: 1px solid var(--primary-color);
-            background: var(--background-color);
+            background: var(--card-background-color);
             touch-action: none;
         }
-        html.light .snake-canvas {
-            background: var(--card-background-color);
-        }
+
         .snake-controls {
             display: flex;
             flex-wrap: wrap;
@@ -267,80 +265,90 @@ const publishedPosts = allPosts
             justify-content: space-between;
             gap: 0.75rem;
         }
+
         .snake-buttons {
             display: flex;
-            gap: 0.5rem;
+            gap: 0.45rem;
         }
+
         .snake-btn {
-            padding: 0.5rem 0.9rem;
-            border-radius: calc(var(--border-rounded) - 0.4rem);
-            border: 1px solid var(--secondary-background-color);
-            background: transparent;
+            padding: 0.52rem 0.9rem;
+            border-radius: 0;
+            border: 1px solid var(--border-strong);
+            background: var(--card-background-color);
             color: var(--color);
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 0.88rem;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             cursor: pointer;
         }
+
         .snake-btn.primary {
             border-color: var(--primary-color);
             background: var(--secondary-background-color);
             color: var(--primary-color);
         }
+
         .snake-btn:is(:hover, :focus-visible) {
             border-color: var(--primary-color);
             color: var(--primary-color);
+            background: var(--accent-color);
             outline: none;
         }
+
         .snake-dpad {
             display: grid;
             grid-template-columns: repeat(3, 2.2rem);
             grid-template-rows: repeat(2, 2.2rem);
-            gap: 0.3rem;
+            gap: 0.25rem;
         }
+
         .dpad-btn {
-            border: 1px solid var(--secondary-background-color);
-            border-radius: 0.45rem;
-            background: var(--accent-color);
+            border: 1px solid var(--border-strong);
+            border-radius: 0;
+            background: var(--card-background-color);
             color: var(--color);
+            font-family: var(--font-mono);
             font-weight: 700;
             cursor: pointer;
         }
+
         .dpad-btn:is(:hover, :focus-visible) {
             border-color: var(--primary-color);
+            background: var(--accent-color);
             color: var(--primary-color);
             outline: none;
         }
+
         .dpad-up {
             grid-column: 2;
             grid-row: 1;
         }
+
         .dpad-left {
             grid-column: 1;
             grid-row: 2;
         }
+
         .dpad-down {
             grid-column: 2;
             grid-row: 2;
         }
+
         .dpad-right {
             grid-column: 3;
             grid-row: 2;
         }
+
         @media (prefers-reduced-motion: no-preference) {
-            .teleport-btn,
             .snake-btn,
             .dpad-btn {
                 transition:
-                    border-color 150ms ease-out,
-                    color 150ms ease-out,
-                    background-color 150ms ease-out,
-                    transform 120ms ease-out;
-            }
-            .teleport-btn:active,
-            .snake-btn:active,
-            .dpad-btn:active {
-                transform: scale(0.96);
+                    border-color 120ms ease-out,
+                    color 120ms ease-out,
+                    background-color 120ms ease-out;
             }
         }
     </style>

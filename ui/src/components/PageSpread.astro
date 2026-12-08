@@ -1,47 +1,63 @@
-<div class="page-spread card">
+<div class="page-spread">
     <div class="spread-body"><slot /></div>
     <div class="spread-side"><slot name="side" /></div>
 </div>
 
 <style is:inline>
     .page-spread {
-        --inset: clamp(1.25rem, 4vw, 2.5rem);
+        --inset-y: clamp(1.75rem, 3.8vw, 2.85rem);
+        --col-gap: clamp(1.5rem, 3.5vw, 3rem);
         display: grid;
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-        padding: 0;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        flex: 1 0 auto;
         overflow-wrap: anywhere;
     }
-    .page-spread > div {
-        padding: var(--inset);
+
+    .page-spread > .spread-body {
+        padding: var(--inset-y) var(--col-gap) var(--inset-y) 0;
     }
+
     .page-spread .spread-side {
-        background: var(--accent-color);
-        border-inline-start: 1px solid var(--secondary-background-color);
-        border-radius: 0 var(--border-rounded) var(--border-rounded) 0;
+        background: transparent;
+        border-inline-start: 1px solid var(--border-color);
+        border-radius: 0;
+        padding: var(--inset-y) 0 var(--inset-y) var(--col-gap);
     }
+
     .page-spread h1 {
-        font-size: clamp(1.6rem, 3vw, 2rem);
+        font-size: clamp(1.75rem, 3.6vw, 2.45rem);
+        margin-bottom: 0.75rem;
     }
+
     .page-spread h2 {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
+        margin-bottom: 0.65rem;
     }
+
     .page-spread p {
-        line-height: 1.6;
-        margin: 0.75rem 0 0;
+        line-height: 1.65;
+        margin: 0.85rem 0 0;
     }
+
     .page-spread a:focus-visible,
     .page-spread :is(input, textarea, button):focus-visible {
-        outline: 2px solid var(--color);
-        outline-offset: 3px;
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
     }
-    @media (max-width: 44rem) {
+
+    @media (max-width: 50rem) {
         .page-spread {
             grid-template-columns: minmax(0, 1fr);
         }
+
+        .page-spread > .spread-body,
+        .page-spread .spread-side {
+            padding-inline: 0;
+        }
+
         .page-spread .spread-side {
             border-inline-start: 0;
-            border-top: 1px solid var(--secondary-background-color);
-            border-radius: 0 0 var(--border-rounded) var(--border-rounded);
+            border-top: 1px solid var(--border-color);
         }
     }
 </style>

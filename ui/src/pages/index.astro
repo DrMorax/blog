@@ -1,6 +1,8 @@
 ---
 import Base from "@/layouts/Base.astro";
 import Feed from "@/components/Feed.astro";
+import IraqClock from "@/components/reusable/IraqClock.astro";
+import { nowMeta } from "@/data/now";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 type BlogEntry = CollectionEntry<"blog">;
@@ -21,7 +23,6 @@ const sorted = published.sort((a, b) =>
 const PAGE_SIZE = 5;
 const start = (currentPage - 1) * PAGE_SIZE;
 const posts = sorted.slice(start, start + PAGE_SIZE);
-// const total = Math.ceil(sorted.length / PAGE_SIZE);
 
 const siteURL = Astro.site ?? new URL("https://morax.dev");
 const description =
@@ -40,5 +41,147 @@ const websiteJsonLd = {
     description={description}
     jsonLd={websiteJsonLd}
 >
-    <Feed posts={posts} />
+    <section class="home-masthead" aria-labelledby="home-title">
+        <div class="home-intro">
+            <h1 id="home-title">
+                Morax<span class="home-cursor" aria-hidden="true">_</span>
+            </h1>
+            <p class="home-deck">{description}</p>
+            <div class="home-actions">
+                <a class="btn" href="/posts">
+                    All posts →
+                </a>
+                <a class="btn btn-outline" href="/now">
+                    /now
+                </a>
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    data-open-terminal
+                >
+                    &gt;_ Terminal
+                </button>
+            </div>
+        </div>
+        <aside class="home-rail" aria-label="Status and quick facts">
+            <IraqClock label="Baghdad // Local" />
+            <dl class="home-specs">
+                {nowMeta.quickStats.map((stat) => (
+                    <div class="home-spec-row">
+                        <dt>{stat.label}</dt>
+                        <dd>{stat.value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </aside>
+    </section>
+
+    <Feed posts={posts} hasPageHeading={true} />
+
+    <style is:inline>
+        .home-masthead {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .home-intro {
+            padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.5rem, 3.2vw, 2.75rem)
+                clamp(2rem, 4.5vw, 3.25rem) 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .home-intro h1 {
+            margin: 0;
+            font-size: clamp(2.1rem, 4.8vw, 3.25rem);
+            line-height: 1.05;
+            letter-spacing: -0.025em;
+        }
+
+        .home-cursor {
+            color: var(--primary-color);
+        }
+
+        .home-deck {
+            margin: 0.9rem 0 0;
+            max-width: 52ch;
+            font-size: clamp(1rem, 1.3vw, 1.12rem);
+            line-height: 1.6;
+            color: color-mix(in srgb, var(--color) 78%, var(--muted-color));
+        }
+
+        .home-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-top: 1.5rem;
+        }
+
+        .home-rail {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.15rem;
+            padding: clamp(1.75rem, 3.5vw, 2.75rem) 0
+                clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 3.2vw, 2.75rem);
+            border-inline-start: 1px solid var(--border-color);
+        }
+
+        .home-rail .iraq-clock {
+            margin-top: 0;
+        }
+
+        .home-specs {
+            margin: 0;
+            display: grid;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .home-spec-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-block: 0.55rem;
+            border-bottom: 1px solid var(--rule-color);
+            font-size: 0.84rem;
+        }
+
+        .home-spec-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .home-spec-row dt {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted-color);
+        }
+
+        .home-spec-row dd {
+            margin: 0;
+            font-weight: 600;
+            text-align: end;
+        }
+
+        @media (max-width: 54rem) {
+            .home-masthead {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .home-intro,
+            .home-rail {
+                padding-inline: 0;
+            }
+
+            .home-rail {
+                border-inline-start: 0;
+                border-top: 1px solid var(--border-color);
+            }
+        }
+    </style>
 </Base>

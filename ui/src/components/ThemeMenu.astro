@@ -95,17 +95,17 @@ import Menu from "./reusable/Menu.astro";
                 </label>
             </li>
         </ul>
-        <div id="themeToggler">
+        <div id="themeToggler" class="mode-switch">
             <div class="dark-only">
                 <div class="theme-icon ghost">
-                    <Icon name="moon" width="1.5em" height="1.5em" />
-                    <p>Dark</p>
+                    <Icon name="moon" width="1.15em" height="1.15em" />
+                    <p>Mode // Dark</p>
                 </div>
             </div>
             <div class="light-only">
                 <div class="theme-icon ghost">
-                    <Icon name="sun" width="1.5em" height="1.5em" />
-                    <p>Light</p>
+                    <Icon name="sun" width="1.15em" height="1.15em" />
+                    <p>Mode // Light</p>
                 </div>
             </div>
         </div>
@@ -134,52 +134,75 @@ import Menu from "./reusable/Menu.astro";
     </fragment>
 
     <fragment slot="toggle">
-        <Icon name="palette" height="1.5em" width="1.5em" />
+        <span class="palette-trigger" aria-label="Theme settings">
+            <span class="active-swatch" aria-hidden="true"></span>
+            <Icon name="palette" height="1.25em" width="1.25em" aria-hidden="true" />
+        </span>
     </fragment>
 </Menu>
 
 <style>
+    .palette-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .active-swatch {
+        display: inline-block;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 0;
+        background-color: var(--primary-color);
+    }
+
     .menu {
-        font-family: var(--font-heading);
+        font-family: var(--font-mono);
         display: flex;
         position: absolute;
-        top: 0.5rem;
+        top: 1px;
         inset-inline-end: 0;
         flex-direction: column;
         box-sizing: border-box;
-        width: min(14.5rem, calc(100vw - 1.5rem));
-        max-height: calc(100dvh - 5.5rem);
+        width: min(15.5rem, calc(100vw - 1rem));
+        max-height: calc(100dvh - 5rem);
         overflow-y: auto;
+        padding: 0;
+        border-radius: 0;
+        border: 1px solid var(--border-strong);
         background-color: var(--card-background-color);
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
     }
 
     .menu:has([data-theme-panel="presets"]:not([hidden])) {
-        width: min(21rem, calc(100vw - 1.5rem));
+        width: min(22.5rem, calc(100vw - 1rem));
     }
 
     .theme-tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.25rem;
-        padding: 0.2rem;
-        margin-bottom: 0.35rem;
-        border-radius: calc(var(--border-rounded) - 0.45rem);
-        background-color: var(--accent-color);
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--surface-subtle);
     }
 
     .theme-tab {
         appearance: none;
-        border: 1px solid transparent;
-        border-radius: calc(var(--border-rounded) - 0.55rem);
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
         background: transparent;
-        color: color-mix(in srgb, var(--color) 65%, var(--muted-color));
-        font-family: var(--font-heading);
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
+        color: var(--muted-color);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        padding: 0.38rem 0.45rem;
+        padding: 0.65rem 0.5rem;
         cursor: pointer;
+    }
+
+    .theme-tab + .theme-tab {
+        border-inline-start: 1px solid var(--border-color);
     }
 
     .theme-tab:hover {
@@ -188,25 +211,25 @@ import Menu from "./reusable/Menu.astro";
 
     .theme-tab.is-active {
         background-color: var(--card-background-color);
-        border-color: var(--secondary-background-color);
+        border-bottom-color: var(--primary-color);
         color: var(--primary-color);
     }
 
     .theme-tab:focus-visible {
         outline: 2px solid var(--primary-color);
-        outline-offset: 1px;
+        outline-offset: -2px;
     }
 
     @media (prefers-reduced-motion: no-preference) {
         .menu {
-            transition: width 160ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 150ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .theme-tab {
             transition:
-                background-color 150ms,
-                border-color 150ms,
-                color 150ms;
+                background-color 120ms ease-out,
+                border-color 120ms ease-out,
+                color 120ms ease-out;
         }
     }
 
@@ -214,74 +237,68 @@ import Menu from "./reusable/Menu.astro";
         display: flex;
         flex-direction: column;
         list-style-type: none;
-        font-weight: bold;
+        font-weight: 500;
         margin: 0;
-        padding-left: 0;
+        padding: 0.35rem;
+        gap: 0.1rem;
     }
 
     .palettes[data-theme-panel="presets"] {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.15rem 0.25rem;
+        gap: 0.15rem;
     }
 
     .palettes[hidden] {
         display: none;
     }
 
-    .palettes::after {
-        content: "";
-        grid-column: 1 / -1;
-        width: 100%;
-        height: 2px;
-        margin: 2px 0;
-        background-color: var(--accent-color);
-    }
-
     .palettes li {
         display: flex;
         align-items: center;
-        padding: 0.65rem 0.5rem;
+        padding: 0.5rem 0.55rem;
         user-select: none;
-        border-radius: calc(var(--border-rounded) - 0.4rem);
-        transition: all 0.15s;
+        border: 1px solid transparent;
+        border-radius: 0;
+        font-size: 0.82rem;
     }
 
     .palettes[data-theme-panel="presets"] li {
-        padding: 0.52rem 0.48rem;
-        font-size: 0.88rem;
+        padding: 0.45rem 0.5rem;
+        font-size: 0.78rem;
         white-space: nowrap;
         min-width: 0;
     }
 
     .palettes[data-theme-panel="presets"] li.custom-palette-item {
         grid-column: 1 / -1;
-        margin-top: 0.15rem;
-        padding: 0.58rem 0.5rem;
-        font-size: 0.94rem;
+        margin-top: 0.2rem;
+        padding: 0.52rem 0.55rem;
+        border-top: 1px solid var(--rule-color);
+        font-size: 0.8rem;
     }
 
     :global(.palette-swatch) {
         display: inline-block;
-        width: 0.5rem;
-        height: 1.4rem;
-        border-radius: 2px;
-        margin-inline-end: 1.2rem;
+        width: 0.45rem;
+        height: 1.05rem;
+        border-radius: 0;
+        margin-inline-end: 0.75rem;
         flex-shrink: 0;
     }
 
     .palettes[data-theme-panel="presets"] :global(.palette-swatch) {
-        width: 0.42rem;
-        height: 1.15rem;
-        margin-inline-end: 0.55rem;
+        width: 0.4rem;
+        height: 0.95rem;
+        margin-inline-end: 0.5rem;
     }
 
     .palettes[data-theme-panel="presets"]
         .custom-palette-item
         :global(.palette-swatch) {
-        width: 0.5rem;
-        height: 1.3rem;
-        margin-inline-end: 0.8rem;
+        width: 0.45rem;
+        height: 1.05rem;
+        margin-inline-end: 0.65rem;
     }
 
     .palettes li[hidden] {
@@ -290,19 +307,18 @@ import Menu from "./reusable/Menu.astro";
 
     .palettes li.is-active {
         background-color: var(--accent-color);
+        border-color: var(--primary-color);
+        color: var(--color);
+        font-weight: 700;
     }
 
     .palettes li:hover {
         cursor: pointer;
     }
 
-    .palettes li:active {
-        scale: 0.95;
-    }
-
     .secret-tag {
         margin-inline-start: auto;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         color: var(--abyss-dark-primary);
     }
 
@@ -312,10 +328,10 @@ import Menu from "./reusable/Menu.astro";
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.16rem 0.42rem;
-        border-radius: 999px;
-        border: 1px solid var(--secondary-background-color);
-        background-color: var(--card-background-color);
+        padding: 0.16rem 0.45rem;
+        border-radius: 0;
+        border: 1px solid var(--border-strong);
+        background-color: var(--surface-subtle);
         cursor: pointer;
     }
 
@@ -325,11 +341,10 @@ import Menu from "./reusable/Menu.astro";
     }
 
     .custom-color-hex {
-        font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
-            "Liberation Mono", monospace;
+        font-family: var(--font-mono);
         font-size: 0.7rem;
         font-weight: 600;
-        color: color-mix(in srgb, var(--color) 75%, var(--muted-color));
+        color: var(--color);
         text-transform: lowercase;
     }
 
@@ -344,38 +359,50 @@ import Menu from "./reusable/Menu.astro";
         padding: 0;
     }
 
+    .mode-switch {
+        border-top: 1px solid var(--border-color);
+    }
+
     .theme-icon {
         display: flex;
         align-items: center;
-        padding: 0 0.5rem;
+        padding: 0.65rem 0.85rem;
         gap: 0.6rem;
-        border-radius: calc(var(--border-rounded) - 0.4rem);
+        border-radius: 0;
     }
 
     .theme-icon p {
-        font-size: 15px;
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
     }
 
     .reaction-meter {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.45rem 0.55rem 0.2rem;
-        margin-top: 0.15rem;
-        border-top: 1px dashed var(--secondary-background-color);
-        font-size: 0.78rem;
-        color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+        padding: 0.55rem 0.85rem;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--surface-subtle);
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-color);
     }
 
     .reaction-count {
         color: var(--primary-color);
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
     }
 
     .elemental-census {
-        margin-top: 0.45rem;
-        padding: 0.55rem 0.55rem 0.25rem;
-        border-top: 1px dashed var(--secondary-background-color);
+        padding: 0.65rem 0.85rem 0.75rem;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--surface-subtle);
         text-align: start;
     }
 
@@ -388,47 +415,47 @@ import Menu from "./reusable/Menu.astro";
         align-items: baseline;
         justify-content: space-between;
         gap: 0.4rem;
-        margin-bottom: 0.4rem;
-        font-size: 0.74rem;
+        margin-bottom: 0.45rem;
+        font-size: 0.7rem;
     }
 
     .census-title {
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.08em;
         color: var(--color);
     }
 
     .census-total {
-        font-family: "IBM Plex Sans Variable", sans-serif;
-        color: color-mix(in srgb, var(--color) 55%, var(--muted-color));
+        color: var(--muted-color);
+        font-variant-numeric: tabular-nums;
     }
 
     .census-bar {
         display: flex;
-        height: 0.4rem;
+        height: 0.42rem;
         width: 100%;
-        border-radius: 999px;
+        border-radius: 0;
         overflow: hidden;
-        background: var(--secondary-background-color);
-        gap: 2px;
+        background: var(--border-color);
+        gap: 1px;
     }
 
     :global(.census-segment) {
         display: block;
         height: 100%;
-        min-width: 4px;
-        border-radius: 999px;
+        min-width: 3px;
+        border-radius: 0;
     }
 
     .census-summary {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.3rem 0.6rem;
-        margin-top: 0.45rem;
-        font-family: "IBM Plex Sans Variable", sans-serif;
-        font-size: 0.74rem;
-        color: color-mix(in srgb, var(--color) 72%, var(--muted-color));
+        gap: 0.3rem 0.65rem;
+        margin-top: 0.5rem;
+        font-size: 0.7rem;
+        color: var(--muted-color);
+        font-variant-numeric: tabular-nums;
     }
 
     :global(.census-chip) {
@@ -438,15 +465,15 @@ import Menu from "./reusable/Menu.astro";
     }
 
     :global(.census-dot) {
-        width: 0.44rem;
-        height: 0.44rem;
-        border-radius: 50%;
+        width: 0.42rem;
+        height: 0.42rem;
+        border-radius: 0;
         flex-shrink: 0;
     }
 
     @media (prefers-reduced-motion: no-preference) {
         :global(.census-segment) {
-            transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
         }
     }
 </style>
@@ -459,7 +486,7 @@ import Menu from "./reusable/Menu.astro";
             if (!palette) return;
 
             const color = `var(--${palette}-primary)`;
-            const background = `color-mix(in srgb, ${color} 19%, transparent)`;
+            const background = `color-mix(in srgb, ${color} 16%, transparent)`;
             const accent = `color-mix(in srgb, ${color} 10%, transparent)`;
 
             const bar = document.createElement("span");
