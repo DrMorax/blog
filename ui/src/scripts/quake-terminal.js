@@ -1,5 +1,6 @@
-import { API_URL } from "../config.ts";
+import { API_URL, CHESS_CONFIG } from "../config.ts";
 import barba from "./barba.mjs";
+import { fetchChessData } from "./chess.js";
 import { getMoraxClockState } from "./status-clock.js";
 import {
   BASE_PALETTES,
@@ -24,6 +25,8 @@ const ROUTES = {
   "/posts": "/posts",
   now: "/now",
   "/now": "/now",
+  chess: "/chess",
+  "/chess": "/chess",
   about: "/about",
   "/about": "/about",
   guest: "/guest",
@@ -57,6 +60,7 @@ const COMMAND_NAMES = [
   "theme",
   "reactions",
   "census",
+  "chess",
   "random",
   "snake",
   "whoami",
@@ -312,6 +316,67 @@ export function initQuakeTerminal() {
     }
   }
 
+  async function runChessCommand() {
+    appendLine(`Fetching Chess.com stats for ${CHESS_CONFIG.username}…`, "is-muted");
+    try {
+      const data = await fetchChessData();
+      const profile = data.profile || {};
+      const stats = data.stats || {};
+      const analytics = data.analytics || {};
+
+      const headerBits = [
+        `Chess.com — ${profile.username || CHESS_CONFIG.username}`,
+        profile.league ? `[${profile.league}]` : "",
+        data.stale ? "(cached)" : "",
+      ].filter(Boolean);
+      appendLine(headerBits.join(" "), "is-accent");
+
+      const modes = [
+        ["Rapid", stats.rapid],
+        ["Blitz", stats.blitz],
+        ["Bullet", stats.bullet],
+        ["Daily", stats.daily],
+        ["Daily960", stats.daily960],
+      ].filter(([, m]) => Boolean(m));
+
+      const lines = [];
+      if (modes.length) {
+        lines.push("  MODE      RATING   PEAK    RECORD (W-D-L)      WIN%");
+        modes.forEach(([label, m]) => {
+          const rating = String(m.rating).padStart(6, " ");
+          const peak = String(m.best_rating || "—").padStart(6, " ");
+          const rec = `${m.win}-${m.draw}-${m.loss}`.padEnd(18, " ");
+          const wr = `${m.win_rate}%`.padStart(5, " ");
+          lines.push(`  ${label.padEnd(9, " ")} ${rating}   ${peak}  ${rec} ${wr}`);
+        });
+      } else {
+        lines.push("  No rated time-control stats yet.");
+      }
+
+      const extras = [];
+      if (stats.tactics?.highest_rating) {
+        extras.push(`Tactics Peak: ${stats.tactics.highest_rating}`);
+      }
+      if (stats.puzzle_rush?.best_score) {
+        extras.push(`Puzzle Rush Best: ${stats.puzzle_rush.best_score}`);
+      }
+      if (extras.length) {
+        lines.push("");
+        lines.push(`  ${extras.join("  |  ")}`);
+      }
+
+      if (Array.isArray(analytics.form) && analytics.form.length) {
+        const formStr = analytics.form.map((f) => f.result).join(" ");
+        lines.push(`  Form (${analytics.form.length}): ${formStr}`);
+      }
+
+      appendPre(lines.join("\n"));
+      appendLine("Tip: run 'cd chess' to view full charts & recent games.", "is-muted");
+    } catch {
+      appendLine("Unable to fetch Chess.com stats right now.", "is-error");
+    }
+  }
+
   function runCommand(raw) {
     const trimmed = raw.trim();
     if (!trimmed) return;
@@ -334,7 +399,7 @@ export function initQuakeTerminal() {
           [
             "Navigation:",
             "  ls [posts]          list pages or blog posts",
-            "  cd <route>          jump to /, /posts, /now, /about, /guest",
+            "  cd <route>          jump to /, /posts, /now, /chess, /about, /guest",
             "  open <slug>         open a blog post (partial match works)",
             "  cat <file|slug>     read about.txt, README.md, or post summary",
             "  random              teleport to a random post",
@@ -345,6 +410,7 @@ export function initQuakeTerminal() {
             "  theme [name|mode]   switch palette or light/dark mode",
             "  reactions           view discovered elemental reactions",
             "  census              show live elemental census chart",
+            "  chess               show live Chess.com ratings for 0xMorax",
             "  date                Baghdad local time & Morax status",
             "  whoami | fortune | cowsay <msg> | sudo <cmd> | clear | exit",
           ].join("\n"),
@@ -367,7 +433,7 @@ export function initQuakeTerminal() {
         } else {
           appendPre(
             [
-              "  posts/      now/        about/      guest/      404/",
+              "  posts/      now/        chess/      about/      guest/      404/",
               "  about.txt   README.md",
             ].join("\n"),
           );
@@ -563,6 +629,11 @@ export function initQuakeTerminal() {
         break;
       }
 
+      case "chess": {
+        runChessCommand();
+        break;
+      }
+
       case "random": {
         if (!posts.length) {
           appendLine("No posts available yet.", "is-muted");
@@ -690,7 +761,7 @@ export function initQuakeTerminal() {
     } else if (cmd === "open") {
       candidates = posts.map((p) => p.slug);
     } else if (cmd === "cd") {
-      candidates = ["/", "posts", "now", "about", "guest", "404"];
+      candidates = ["/", "posts", "now", "chess", "about", "guest", "404"];
     } else if (cmd === "cat") {
       candidates = ["about.txt", "README.md", ...posts.map((p) => p.slug)];
     }

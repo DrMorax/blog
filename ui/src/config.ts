@@ -23,9 +23,15 @@ export const links: Links = {
   nav: [
     { name: "posts", href: "/posts" },
     { name: "now", href: "/now" },
+    { name: "chess", href: "/chess" },
     { name: "about", href: "/about" },
     { name: "guest", href: "/guest" },
   ],
+};
+
+export const CHESS_CONFIG = {
+  username: "0xMorax",
+  profileUrl: "https://www.chess.com/member/0xMorax",
 };
 
 export const API_URL = import.meta.env.PROD

@@ -1,4 +1,5 @@
 import barba from "./barba.mjs";
+import { initChessPage, initNowChess } from "./chess.js";
 import { initGuestbook } from "./guestbook.js";
 import { initLightbox } from "./lightbox.js";
 import { initNotFoundToy } from "./not-found-toy.js";
@@ -36,6 +37,8 @@ barba.hooks.afterEnter(({ next }) => {
     initLightbox(next.container),
     initPostViews(next.container),
     initNowShelf(next.container),
+    initNowChess(next.container),
+    initChessPage(next.container),
     initStatusClock(next.container),
     initNotFoundToy(next.container),
   ].filter(Boolean);

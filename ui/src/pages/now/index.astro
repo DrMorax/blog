@@ -2,6 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import PageSpread from "@/components/PageSpread.astro";
 import IraqClock from "@/components/reusable/IraqClock.astro";
+import { CHESS_CONFIG } from "@/config";
 import { nowMeta, shelfItems, type ShelfCategory } from "@/data/now";
 
 const siteURL = Astro.site ?? new URL("https://morax.dev");
@@ -70,6 +71,30 @@ const nowJsonLd = {
                         </div>
                     ))}
                 </dl>
+                <div
+                    class="now-chess"
+                    data-now-chess
+                    data-chess-state="loading"
+                    aria-label="Current Chess.com Rapid and Blitz ratings"
+                >
+                    <div class="now-chess-head">
+                        <span class="now-chess-label">Chess.com // {CHESS_CONFIG.username}</span>
+                        <span class="now-chess-status" data-now-chess-status>Syncing…</span>
+                    </div>
+                    <dl class="now-chess-ratings">
+                        <div>
+                            <dt>Rapid</dt>
+                            <dd data-now-chess-rapid>—</dd>
+                        </div>
+                        <div>
+                            <dt>Blitz</dt>
+                            <dd data-now-chess-blitz>—</dd>
+                        </div>
+                    </dl>
+                    <a class="now-chess-link" href="/chess">
+                        Full stats <span aria-hidden="true">→</span>
+                    </a>
+                </div>
                 <p class="now-hint">
                     Inspired by the{" "}
                     <a
@@ -252,6 +277,88 @@ const nowJsonLd = {
             font-weight: 600;
             font-size: 0.9rem;
             text-align: end;
+        }
+
+        .now-chess {
+            margin-top: 1.1rem;
+            padding: 0.85rem 0.95rem;
+            border: 1px solid var(--border-color);
+            border-inline-start: 2px solid var(--primary-color);
+            background: var(--card-background-color);
+        }
+
+        .now-chess-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted-color);
+        }
+
+        .now-chess-label {
+            font-weight: 600;
+        }
+
+        .now-chess[data-chess-state="ready"] .now-chess-status {
+            color: var(--primary-color);
+        }
+
+        .now-chess-ratings {
+            margin: 0.75rem 0 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+            padding-top: 0.65rem;
+            border-top: 1px solid var(--rule-color);
+        }
+
+        .now-chess-ratings > div {
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+        }
+
+        .now-chess-ratings dt {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted-color);
+        }
+
+        .now-chess-ratings dd {
+            margin: 0;
+            font-family: var(--font-heading);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--color);
+        }
+
+        .now-chess-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-top: 0.75rem;
+            padding-top: 0.55rem;
+            width: 100%;
+            border-top: 1px solid var(--rule-color);
+            color: var(--color);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        .now-chess-link:is(:hover, :focus-visible) {
+            color: var(--primary-color);
         }
 
         .now-hint {
