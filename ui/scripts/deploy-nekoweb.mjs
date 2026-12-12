@@ -9,6 +9,12 @@ const DEFAULT_TARGET_PATH = "/morax.nekoweb.org";
 const DEFAULT_CHUNK_SIZE = 50 * 1024 * 1024; // 50 MiB
 const MAX_RATE_LIMIT_WAIT_MS = 120_000;
 const USER_AGENT = "morax-blog-deploy/1.0";
+const ELEMENTS_CSS_SOURCE = path.resolve(
+  import.meta.dirname,
+  "..",
+  "nekoweb",
+  "elements.css",
+);
 
 function parseArgs(argv) {
   let dryRun = false;
@@ -118,6 +124,12 @@ function stageAndZip(distDir, tmpDir) {
     console.warn("Warning: neither 404.html nor not_found.html found in dist/");
   }
 
+  let stagedElementsCss = false;
+  if (fs.existsSync(ELEMENTS_CSS_SOURCE)) {
+    fs.copyFileSync(ELEMENTS_CSS_SOURCE, path.join(stageDir, "elements.css"));
+    stagedElementsCss = true;
+  }
+
   const topLevelEntries = fs.readdirSync(stageDir);
   if (topLevelEntries.length === 0) {
     throw new Error(`Staged directory is empty: ${stageDir}`);
@@ -149,7 +161,7 @@ function stageAndZip(distDir, tmpDir) {
   const fileCount = countFiles(stageDir);
   const zipSize = fs.statSync(zipPath).size;
 
-  return { zipPath, fileCount, zipSize, renamed404 };
+  return { zipPath, fileCount, zipSize, renamed404, stagedElementsCss };
 }
 
 function createApiClient(apiBase, apiKey) {
@@ -334,13 +346,15 @@ async function main() {
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "morax-nekoweb-"));
   try {
-    const { zipPath, fileCount, zipSize, renamed404 } = stageAndZip(
-      distDir,
-      tmpDir,
-    );
+    const { zipPath, fileCount, zipSize, renamed404, stagedElementsCss } =
+      stageAndZip(distDir, tmpDir);
+    const notes = [
+      renamed404 ? "404.html -> not_found.html" : "",
+      stagedElementsCss ? "staged elements.css" : "",
+    ].filter(Boolean);
     console.log(
       `Staged ${fileCount} files (${formatMiB(zipSize)} zip` +
-        (renamed404 ? ", 404.html -> not_found.html" : "") +
+        (notes.length ? `, ${notes.join(", ")}` : "") +
         ")",
     );
 

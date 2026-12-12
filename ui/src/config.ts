@@ -34,6 +34,11 @@ export const CHESS_CONFIG = {
   profileUrl: "https://www.chess.com/member/0xMorax",
 };
 
+export const NEKOWEB_CONFIG = {
+  hostname: "morax.nekoweb.org",
+  followFrameUrl: "https://nekoweb.org/frame/follow",
+};
+
 export const API_URL = import.meta.env.PROD
   ? "https://api.morax.dev"
   : "http://localhost:4000";

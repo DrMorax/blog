@@ -2,6 +2,7 @@ import barba from "./barba.mjs";
 import { initChessPage, initNowChess } from "./chess.js";
 import { initGuestbook } from "./guestbook.js";
 import { initLightbox } from "./lightbox.js";
+import { initNekowebOnly } from "./nekoweb.js";
 import { initNotFoundToy } from "./not-found-toy.js";
 import { initNowShelf } from "./now.js";
 import { initPostSections } from "./post-sections.js";
@@ -31,6 +32,7 @@ barba.hooks.beforeEnter(({ current, next }) => {
 barba.hooks.afterEnter(({ next }) => {
   runCleanups();
   initGuestbook(next.container);
+  initNekowebOnly(next.container);
   cleanups = [
     initPostSections(next.container),
     initReadingProgress(next.container),

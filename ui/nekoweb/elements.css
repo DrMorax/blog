@@ -1,0 +1,70 @@
+@counter-style morax-f { system: cyclic; symbols: \2aa9\20 \2aa8\20 \a839\20 Follow\20 me; }
+@counter-style morax-u { system: cyclic; symbols: \2aa9\20 \2aa8\20 \a839\20 Unfollow; }
+
+.follow[data-fulltext] {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  color: transparent;
+  font-size: 0;
+  user-select: none;
+  outline: 0;
+  counter-reset: mf 1;
+}
+
+.follow[data-fulltext]::before {
+  content: counter(mf, morax-f);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+  font: 600 .82rem/1 IBM Plex Mono, ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
+
+.follow.following[data-fulltext]::before {
+  content: counter(mf, morax-u);
+}
+
+.follow[data-fulltext]:focus { outline: 0; }
+
+.site-box {
+  text-align: center;
+  background-image: url(/assets/cookiebox.png);
+  background-repeat: no-repeat;
+  color: #b08271;
+  font-size: 12px;
+}
+.site-box > a > p {
+  color: var(--darkbrown);
+  font-weight: bold;
+}
+.site-box > a > span {
+  color: var(--darkbrown);
+}
+
+.post-box {
+  background-color: #fff2cc;
+  border: 4px solid #ecbfa6;
+  padding: 15px;
+  border-radius: 5px;
+  color: #634c53;
+  font-weight: normal;
+}
+.post-box .post-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 10px;
+  margin-bottom: 0px;
+}

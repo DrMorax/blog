@@ -270,6 +270,11 @@ h2 {
     color: var(--primary-color);
 }
 
+.btn[hidden],
+[data-nekoweb-only][hidden] {
+    display: none;
+}
+
 .tag {
     display: inline-flex;
     align-items: center;

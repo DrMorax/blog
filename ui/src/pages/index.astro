@@ -44,7 +44,10 @@ const websiteJsonLd = {
     <section class="home-masthead" aria-labelledby="home-title">
         <div class="home-intro">
             <h1 id="home-title">
-                Morax<span class="home-cursor" aria-hidden="true">_</span>
+                Morax
+                <span class="home-cursor" aria-hidden="true">
+                    _
+                </span>
             </h1>
             <p class="home-deck">{description}</p>
             <div class="home-actions">
@@ -61,6 +64,18 @@ const websiteJsonLd = {
                 >
                     &gt;_ Terminal
                 </button>
+                <span class="nekoweb-follow-btn" data-nekoweb-only hidden>
+                    <span
+                        class="btn btn-outline nekoweb-follow-sizer"
+                        aria-hidden="true"
+                    >
+                        ⪩ ⪨ ꠹ Follow me
+                    </span>
+                    <span
+                        class="nekoweb-follow-blend"
+                        data-nekoweb-follow-slot
+                    ></span>
+                </span>
             </div>
         </div>
         <aside class="home-rail" aria-label="Status and quick facts">
@@ -115,8 +130,107 @@ const websiteJsonLd = {
         .home-actions {
             display: flex;
             flex-wrap: wrap;
+            align-items: stretch;
             gap: 0.55rem;
             margin-top: 1.5rem;
+        }
+
+        .nekoweb-follow-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-strong);
+            border-radius: 0;
+            background-color: var(--background-color);
+            --nekoweb-fg: var(--color);
+            --nekoweb-outer-blend: lighten;
+            --nekoweb-inner-blend: multiply;
+            --nekoweb-frame-filter: none;
+        }
+
+        .nekoweb-follow-btn[hidden] {
+            display: none;
+        }
+
+        .nekoweb-follow-btn:hover {
+            border-color: var(--primary-color);
+            background:
+                linear-gradient(var(--accent-color), var(--accent-color)),
+                var(--background-color);
+            --nekoweb-fg: var(--primary-color);
+        }
+
+        .nekoweb-follow-btn:active {
+            transform: translateY(1px);
+        }
+
+        .nekoweb-follow-btn:focus-within {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        .btn.nekoweb-follow-sizer {
+            visibility: hidden;
+            pointer-events: none;
+            border: 0;
+            background: transparent;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .nekoweb-follow-blend {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            isolation: isolate;
+            mix-blend-mode: var(--nekoweb-outer-blend);
+        }
+
+        .nekoweb-follow-blend iframe {
+            position: absolute;
+            inset: -2px;
+            display: block;
+            width: calc(100% + 4px);
+            height: calc(100% + 4px);
+            border: 0;
+            filter: var(--nekoweb-frame-filter);
+        }
+
+        .nekoweb-follow-blend::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-color: var(--nekoweb-fg);
+            mix-blend-mode: var(--nekoweb-inner-blend);
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root:not(.dark) .nekoweb-follow-btn {
+                --nekoweb-outer-blend: darken;
+                --nekoweb-inner-blend: screen;
+                --nekoweb-frame-filter: invert(1);
+            }
+        }
+
+        html.light .nekoweb-follow-btn {
+            --nekoweb-outer-blend: darken;
+            --nekoweb-inner-blend: screen;
+            --nekoweb-frame-filter: invert(1);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .nekoweb-follow-btn {
+                transition:
+                    background-color 120ms ease-out,
+                    border-color 120ms ease-out,
+                    transform 100ms ease-out;
+            }
+
+            .nekoweb-follow-blend::after {
+                transition: background-color 120ms ease-out;
+            }
         }
 
         .home-rail {
