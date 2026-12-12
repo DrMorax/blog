@@ -137,16 +137,35 @@ import { API_URL } from "@/config";
             background: var(--card-background-color);
         }
 
+        .guest-notes .message-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.25rem 0.75rem;
+            margin-bottom: 0.45rem;
+        }
+
         .guest-notes .message h3 {
             font-family: var(--font-mono);
             font-size: 0.8rem;
             letter-spacing: 0.05em;
             text-transform: uppercase;
             color: var(--primary-color);
-            margin: 0 0 0.45rem;
+            margin: 0;
+            min-width: 0;
         }
 
-        .guest-notes .message div {
+        .guest-notes .message-date {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+            color: var(--muted-color);
+            white-space: nowrap;
+        }
+
+        .guest-notes .message-body {
             font-size: 0.94rem;
             line-height: 1.55;
             overflow-x: auto;
