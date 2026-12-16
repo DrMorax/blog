@@ -18,7 +18,7 @@ function readThemeColors() {
       styles.getPropertyValue("--border-color").trim() ||
       styles.getPropertyValue("--secondary-background-color").trim() ||
       "#262626",
-    primary: styles.getPropertyValue("--primary-color").trim() || "#4cc2f1",
+    primary: styles.getPropertyValue("--primary-color").trim() || "#ff7eb6",
     text: styles.getPropertyValue("--color").trim() || (isLight ? "#16171a" : "#f0f0ee"),
   };
 }

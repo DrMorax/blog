@@ -14,10 +14,10 @@ import Menu from "./reusable/Menu.astro";
                 type="button"
                 role="tab"
                 id="theme-tab-elements"
-                class="theme-tab is-active"
+                class="theme-tab"
                 data-theme-tab="elements"
                 data-menu-keep-open
-                aria-selected="true"
+                aria-selected="false"
                 aria-controls="theme-panel-elements"
             >
                 Elements
@@ -26,10 +26,10 @@ import Menu from "./reusable/Menu.astro";
                 type="button"
                 role="tab"
                 id="theme-tab-presets"
-                class="theme-tab"
+                class="theme-tab is-active"
                 data-theme-tab="presets"
                 data-menu-keep-open
-                aria-selected="false"
+                aria-selected="true"
                 aria-controls="theme-panel-presets"
             >
                 Presets
@@ -41,6 +41,7 @@ import Menu from "./reusable/Menu.astro";
             role="tabpanel"
             aria-labelledby="theme-tab-elements"
             data-theme-panel="elements"
+            hidden
         >
             <li data-palette="anemo">Anemo</li>
             <li data-palette="geo">Geo</li>
@@ -60,7 +61,6 @@ import Menu from "./reusable/Menu.astro";
             role="tabpanel"
             aria-labelledby="theme-tab-presets"
             data-theme-panel="presets"
-            hidden
         >
             <li data-palette="monochrome">Monochrome</li>
             <li data-palette="paper">Paper</li>

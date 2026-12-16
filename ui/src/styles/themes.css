@@ -29,21 +29,21 @@
     --kanagawa-primary: #dca561;
     --custom-primary: #e879f9;
 
-    /* Active palette & surface defaults (hydro / elemental) */
-    --palette-light: var(--hydro-primary);
-    --palette-dark: #4cc2f1;
+    /* Active palette & surface defaults (bubblegum) */
+    --palette-light: #d63384;
+    --palette-dark: #ff7eb6;
 
-    --dark-bg: color-mix(in srgb, var(--palette-dark) 5%, #0b0d10);
-    --dark-card: color-mix(in srgb, var(--palette-dark) 7%, #12151b);
-    --dark-color: #f0f0ee;
-    --dark-muted: #9397a0;
-    --dark-muted-bg: #363942;
+    --dark-bg: #1a0d17;
+    --dark-card: #261422;
+    --dark-color: #fce7f3;
+    --dark-muted: #c99bb8;
+    --dark-muted-bg: #522b47;
 
-    --light-bg: #f8f8f6;
+    --light-bg: #fff2f8;
     --light-card: #ffffff;
-    --light-color: #16171a;
-    --light-muted: #646872;
-    --light-muted-bg: #b8bcc4;
+    --light-color: #3d172c;
+    --light-muted: #7a4c66;
+    --light-muted-bg: #e6bdd0;
 
     /* Derived semantic tokens (dark default) */
     --primary-color: var(--palette-dark);
@@ -117,6 +117,29 @@ html.light {
     --border-color: color-mix(in srgb, var(--color) 15%, transparent);
     --border-strong: color-mix(in srgb, var(--color) 30%, transparent);
     --rule-color: color-mix(in srgb, var(--color) 10%, transparent);
+}
+
+/* Shared neutral surfaces for canonical Elements and Custom palette */
+html.anemo,
+html.geo,
+html.electro,
+html.dendro,
+html.hydro,
+html.pyro,
+html.cryo,
+html.abyss,
+html.custom {
+    --dark-bg: color-mix(in srgb, var(--palette-dark) 5%, #0b0d10);
+    --dark-card: color-mix(in srgb, var(--palette-dark) 7%, #12151b);
+    --dark-color: #f0f0ee;
+    --dark-muted: #9397a0;
+    --dark-muted-bg: #363942;
+
+    --light-bg: #f8f8f6;
+    --light-card: #ffffff;
+    --light-color: #16171a;
+    --light-muted: #646872;
+    --light-muted-bg: #b8bcc4;
 }
 
 /* Canonical Elements: official Genshin elemental icon colors on dark, contrast-tuned on light */

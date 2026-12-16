@@ -30,6 +30,7 @@ export const PRESET_PALETTES = [
   "custom",
 ];
 export const ALL_PALETTES = [...ELEMENT_PALETTES, ...PRESET_PALETTES];
+export const DEFAULT_PALETTE = "bubblegum";
 
 export const DEFAULT_CUSTOM_COLOR = "#e879f9";
 
@@ -186,7 +187,7 @@ export function isAbyssUnlocked() {
 
 export function getActivePalette() {
   const root = document.documentElement;
-  return ALL_PALETTES.find((p) => root.classList.contains(p)) || "hydro";
+  return ALL_PALETTES.find((p) => root.classList.contains(p)) || DEFAULT_PALETTE;
 }
 
 export function getActiveMode() {
@@ -581,7 +582,7 @@ export function initThemeEngine() {
     (BASE_PALETTES.includes(savedPalette) ||
       PRESET_PALETTES.includes(savedPalette) ||
       (savedPalette === SECRET_PALETTE && isAbyssUnlocked()));
-  const initialPalette = canUseSaved ? savedPalette : "hydro";
+  const initialPalette = canUseSaved ? savedPalette : DEFAULT_PALETTE;
   root.classList.add(initialPalette);
   updateFavicon();
   updateMenuUI({ syncTab: true });

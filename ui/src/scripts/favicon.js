@@ -7,9 +7,9 @@ export function updateFavicon() {
 
   const styles = getComputedStyle(document.documentElement);
   const primary =
-    styles.getPropertyValue("--primary-color").trim() || "#3094eb";
+    styles.getPropertyValue("--primary-color").trim() || "#ff7eb6";
   const cardBg =
-    styles.getPropertyValue("--card-background-color").trim() || "#0b1117";
+    styles.getPropertyValue("--card-background-color").trim() || "#261422";
 
   const coloredPaths = logoPaths.replaceAll(
     'fill="currentColor"',
