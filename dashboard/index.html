@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" class="dark bubblegum">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>MORAX.DEV // DASH</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem("morax-dash-mode") || "dark";
+          var palette = localStorage.getItem("morax-dash-palette") || "bubblegum";
+          var root = document.documentElement;
+          root.className = mode + " " + palette;
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

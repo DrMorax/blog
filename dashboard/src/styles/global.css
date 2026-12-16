@@ -1,0 +1,375 @@
+@import "@fontsource/chakra-petch/latin-500.css";
+@import "@fontsource/chakra-petch/latin-600.css";
+@import "@fontsource/chakra-petch/latin-700.css";
+@import "@fontsource/chakra-petch/latin-700-italic.css";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "@fontsource-variable/ibm-plex-sans/wght-italic.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-700.css";
+
+:root {
+  --font-heading: "Chakra Petch", sans-serif;
+  --font-body: "IBM Plex Sans Variable", system-ui, -apple-system, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  --max-page-width: 78rem;
+  --border-rounded: 0px;
+  --nav-height: 3.75rem;
+  --gutter: clamp(1rem, 3.5vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--background-color);
+  color: var(--color);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-body);
+  font-style: normal;
+  margin: 0;
+  width: 100%;
+  min-height: 100dvh;
+  color: var(--color);
+  background-color: var(--background-color);
+}
+
+::selection {
+  background: var(--primary-color);
+  color: var(--background-color);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+:is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+}
+
+h2 {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  border-radius: 0;
+}
+
+a {
+  color: var(--primary-color);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Sharp surface primitive */
+.card {
+  background-color: var(--card-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0;
+  padding: 1rem;
+}
+
+/* Shared Swiss editorial components */
+.section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-color);
+}
+
+.section-bar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color);
+  font-weight: 600;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--primary-color);
+}
+
+/* Interactive primitives */
+.ghost {
+  color: var(--color);
+  font-weight: 600;
+  border: 0;
+  border-radius: 0;
+  padding: 0.55rem 0.85rem;
+  user-select: none;
+  text-decoration: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ghost.active {
+  color: var(--primary-color);
+}
+
+.ghost:hover {
+  background-color: var(--accent-color);
+  color: var(--primary-color);
+}
+
+.ghost:active {
+  background-color: var(--secondary-background-color);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.05rem;
+  border: 1px solid var(--color);
+  border-radius: 0;
+  background-color: var(--color);
+  color: var(--background-color);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--primary-color);
+  background-color: var(--secondary-background-color);
+  color: var(--primary-color);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  border-color: var(--border-strong);
+  background-color: transparent;
+  color: var(--color);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--primary-color);
+  background-color: var(--accent-color);
+  color: var(--primary-color);
+}
+
+.btn-primary {
+  border-color: var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--background-color);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--secondary-background-color);
+  color: var(--primary-color);
+}
+
+.btn-danger {
+  border-color: color-mix(in srgb, var(--status-danger) 55%, transparent);
+  background-color: transparent;
+  color: var(--status-danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  border-color: var(--status-danger);
+  background-color: color-mix(in srgb, var(--status-danger) 14%, transparent);
+  color: var(--status-danger);
+}
+
+.btn-ok {
+  border-color: color-mix(in srgb, var(--status-ok) 55%, transparent);
+  background-color: transparent;
+  color: var(--status-ok);
+}
+
+.btn-ok:hover:not(:disabled) {
+  border-color: var(--status-ok);
+  background-color: color-mix(in srgb, var(--status-ok) 14%, transparent);
+  color: var(--status-ok);
+}
+
+.btn-sm {
+  padding: 0.38rem 0.68rem;
+  font-size: 0.72rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--muted-color);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+
+.tag-primary {
+  border-color: color-mix(in srgb, var(--primary-color) 45%, transparent);
+  background-color: var(--accent-color);
+  color: var(--primary-color);
+}
+
+.tag-ok {
+  border-color: color-mix(in srgb, var(--status-ok) 45%, transparent);
+  background-color: color-mix(in srgb, var(--status-ok) 10%, transparent);
+  color: var(--status-ok);
+}
+
+.tag-warn {
+  border-color: color-mix(in srgb, var(--status-warn) 45%, transparent);
+  background-color: color-mix(in srgb, var(--status-warn) 10%, transparent);
+  color: var(--status-warn);
+}
+
+.tag-danger {
+  border-color: color-mix(in srgb, var(--status-danger) 45%, transparent);
+  background-color: color-mix(in srgb, var(--status-danger) 10%, transparent);
+  color: var(--status-danger);
+}
+
+/* Form primitives */
+.field {
+  display: grid;
+  gap: 0.38rem;
+}
+
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-color);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  font-size: 0.92rem;
+  color: var(--color);
+  background-color: var(--card-background-color);
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  padding: 0.58rem 0.72rem;
+}
+
+.textarea {
+  min-height: 7rem;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.input-mono {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+:is(.input, .textarea, .select):focus {
+  border-color: var(--primary-color);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--primary-color);
+}
+
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted-color);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-row input[type="checkbox"] {
+  accent-color: var(--primary-color);
+  width: 0.95rem;
+  height: 0.95rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ghost,
+  .btn,
+  .tag,
+  .input,
+  .textarea,
+  .select {
+    transition:
+      color 120ms ease-out,
+      background-color 120ms ease-out,
+      border-color 120ms ease-out,
+      box-shadow 120ms ease-out,
+      transform 100ms ease-out;
+  }
+}
