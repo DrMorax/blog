@@ -24,6 +24,7 @@ const PALETTE_COLOR_VARS = {
 };
 
 const SESSION_KEY = "census-last-palette";
+const formatter = new Intl.NumberFormat("en");
 let censusInitialized = false;
 let inFlightController = null;
 
@@ -47,7 +48,7 @@ function renderCensus(data) {
     const totalEl = widget.querySelector("[data-census-total]");
 
     if (totalEl) {
-      totalEl.textContent = `${total} ${total === 1 ? "visitor" : "visitors"}`;
+      totalEl.textContent = `${formatter.format(total)} ${total === 1 ? "vote" : "votes"}`;
     }
 
     if (barEl) {

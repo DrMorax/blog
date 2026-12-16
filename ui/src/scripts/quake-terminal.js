@@ -301,7 +301,7 @@ export function initQuakeTerminal() {
         return;
       }
       appendLine(
-        `Elemental Census (${total} ${total === 1 ? "visitor" : "visitors"}):`,
+        `Elemental Census (${total} ${total === 1 ? "vote" : "votes"}):`,
         "is-accent",
       );
       const lines = entries.map((e) => {

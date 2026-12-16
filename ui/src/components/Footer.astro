@@ -9,6 +9,12 @@
             <i class="footer-quote">Pray for a world where children become wolves</i>
         </div>
         <div class="colophon-links" aria-label="Footer utilities">
+            <span
+                class="colophon-visitors"
+                data-site-visitors
+                title="Unique site visitors"
+                hidden
+            ></span>
             <a href="/rss.xml" class="colophon-item" data-barba-prevent>RSS</a>
             <a href="/posts" class="colophon-item">Archive</a>
             <button type="button" class="colophon-item" data-open-terminal>
@@ -81,6 +87,35 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.25rem;
+    }
+
+    .colophon-visitors {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.3rem 0.55rem;
+        margin-inline-end: 0.25rem;
+        border: 1px solid var(--border-color);
+        background-color: var(--surface-subtle);
+        color: var(--muted-color);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .colophon-visitors::before {
+        content: "";
+        width: 0.38rem;
+        height: 0.38rem;
+        background-color: var(--primary-color);
+        flex-shrink: 0;
+    }
+
+    .colophon-visitors[hidden] {
+        display: none;
     }
 
     .colophon-item {
