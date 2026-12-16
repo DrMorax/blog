@@ -271,7 +271,8 @@ h2 {
 }
 
 .btn[hidden],
-[data-nekoweb-only][hidden] {
+[data-nekoweb-only][hidden],
+[data-admin-only][hidden] {
     display: none;
 }
 

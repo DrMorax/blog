@@ -1,5 +1,5 @@
 ---
-import { links } from "@/config";
+import { DASHBOARD_URL, links } from "@/config";
 import Menu from "./reusable/Menu.astro";
 ---
 
@@ -15,6 +15,18 @@ import Menu from "./reusable/Menu.astro";
                         </a>
                     ))
                 }
+                <a
+                    class="ghost mobile-nav-link"
+                    href={DASHBOARD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-barba-prevent
+                    data-admin-only
+                    hidden
+                >
+                    <span>/dash</span>
+                    <span aria-hidden="true" style="margin-inline-start: auto; color: var(--primary-color);">↗</span>
+                </a>
             </div>
         </fragment>
 
@@ -74,7 +86,8 @@ import Menu from "./reusable/Menu.astro";
         text-transform: uppercase;
     }
 
-    .mobile-nav-link:last-child {
+    .mobile-nav-link:last-child,
+    .mobile-nav-link:not(:has(~ .mobile-nav-link:not([hidden]))) {
         border-bottom: 0;
     }
 

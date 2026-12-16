@@ -42,3 +42,7 @@ export const NEKOWEB_CONFIG = {
 export const API_URL = import.meta.env.PROD
   ? "https://api.morax.dev"
   : "http://localhost:4000";
+
+export const DASHBOARD_URL = import.meta.env.PROD
+  ? "https://dash.morax.dev"
+  : "http://localhost:3001";

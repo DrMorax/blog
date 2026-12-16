@@ -146,9 +146,11 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
     import { initElementalCensus } from "@/scripts/census.js";
     import { initSiteVisitor } from "@/scripts/visitors.js";
     import { initQuakeTerminal } from "@/scripts/quake-terminal.js";
+    import { initAdminOnly } from "@/scripts/admin-link.js";
 
     initThemeEngine();
     initElementalCensus();
     initSiteVisitor();
     initQuakeTerminal();
+    initAdminOnly();
 </script>

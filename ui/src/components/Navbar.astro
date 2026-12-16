@@ -1,5 +1,5 @@
 ---
-import { links } from "@/config";
+import { DASHBOARD_URL, links } from "@/config";
 import { Icon } from "astro-icon/components";
 import MobileMenu from "./MobileMenu.astro";
 import ThemeMenu from "./ThemeMenu.astro";
@@ -20,6 +20,17 @@ import ThemeMenu from "./ThemeMenu.astro";
                     <span class="nav-slash" aria-hidden="true">/</span>{link.name}
                 </a>
             ))}
+            <a
+                class="ghost nav-link nav-link-external"
+                href={DASHBOARD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-barba-prevent
+                data-admin-only
+                hidden
+            >
+                <span class="nav-slash" aria-hidden="true">/</span>dash<span class="nav-ext-arrow" aria-hidden="true">↗</span>
+            </a>
         </div>
         <div class="nav-actions">
             <button
@@ -135,6 +146,13 @@ import ThemeMenu from "./ThemeMenu.astro";
         color: var(--primary-color);
         opacity: 0.65;
         margin-inline-end: 0.12rem;
+    }
+
+    .nav-ext-arrow {
+        margin-inline-start: 0.25rem;
+        font-size: 0.72rem;
+        color: var(--primary-color);
+        opacity: 0.8;
     }
 
     .nav-link::after {
