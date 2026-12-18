@@ -1,5 +1,24 @@
 import type { BlogPostDraft, NowData } from "@/types";
 
+const GUESTBOOK_REPLY_DELIMITER_RE = /\s---(?:\s|$)/;
+
+export function hasGuestbookReplyDelimiter(raw: string): boolean {
+  return GUESTBOOK_REPLY_DELIMITER_RE.test(raw);
+}
+
+export function splitGuestbookReply(raw: string): { body: string; reply: string } {
+  const match = GUESTBOOK_REPLY_DELIMITER_RE.exec(raw);
+  if (!match) {
+    return { body: raw, reply: "" };
+  }
+  const body = raw.slice(0, match.index).trimEnd();
+  const reply = raw.slice(match.index + match[0].length).trim();
+  if (!body || !reply) {
+    return { body: raw, reply: "" };
+  }
+  return { body, reply };
+}
+
 export function formatNumber(n: number): string {
   return new Intl.NumberFormat("en-US").format(n);
 }

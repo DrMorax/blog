@@ -56,6 +56,12 @@ export interface GuestbookEntry {
   created_at: string;
 }
 
+export interface GuestbookUpdateInput {
+  name: string;
+  message: string;
+  is_published?: boolean;
+}
+
 export type GuestbookFilter = "pending" | "published" | "all";
 
 export interface BlogPostDraft {

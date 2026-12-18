@@ -49,6 +49,36 @@ export function initGuestbook(container) {
   loadNotes(form.action, container.querySelector("#messages-list"));
 }
 
+const REPLY_DELIMITER_RE = /\s---(?:\s|$)/;
+
+function splitMessageReply(raw) {
+  if (typeof raw !== "string") {
+    return { body: "", reply: "" };
+  }
+  const match = REPLY_DELIMITER_RE.exec(raw);
+  if (!match) {
+    return { body: raw, reply: "" };
+  }
+  const body = raw.slice(0, match.index).trimEnd();
+  const reply = raw.slice(match.index + match[0].length).trim();
+  if (!body || !reply) {
+    return { body: raw, reply: "" };
+  }
+  return { body, reply };
+}
+
+function appendSanitizedHtml(container, raw) {
+  container.append(
+    DOMPurify.sanitize(raw, {
+      USE_PROFILES: { html: true },
+      RETURN_DOM_FRAGMENT: true,
+    }),
+  );
+  container.querySelectorAll("a[href]").forEach((anchor) => {
+    anchor.setAttribute("rel", "nofollow noopener noreferrer ugc");
+  });
+}
+
 async function loadNotes(url, list) {
   try {
     const response = await fetch(url);
@@ -61,39 +91,65 @@ async function loadNotes(url, list) {
       list.textContent = "No notes yet. Be the first to sign!";
       return;
     }
-    list.replaceChildren(...result.data.map((note) => {
-      const card = document.createElement("article");
-      card.className = "message card";
+    list.replaceChildren(
+      ...result.data.map((note) => {
+        const { body, reply } = splitMessageReply(note.message);
 
-      const header = document.createElement("header");
-      header.className = "message-header";
+        const card = document.createElement("article");
+        card.className = reply ? "message card has-reply" : "message card";
 
-      const name = document.createElement("h3");
-      name.textContent = note.name || "Anon";
-      header.append(name);
+        const main = document.createElement("div");
+        main.className = "message-main";
 
-      const createdAt = parseMessageDate(note.created_at);
-      if (createdAt) {
-        const time = document.createElement("time");
-        time.className = "message-date";
-        time.dateTime = createdAt.toISOString();
-        time.title = dateTimeFormatter.format(createdAt);
-        time.textContent = dateFormatter.format(createdAt);
-        header.append(time);
-      }
+        const header = document.createElement("header");
+        header.className = "message-header";
 
-      const message = document.createElement("div");
-      message.className = "message-body";
-      message.append(DOMPurify.sanitize(note.message, {
-        USE_PROFILES: { html: true },
-        RETURN_DOM_FRAGMENT: true,
-      }));
-      message.querySelectorAll("a[href]").forEach((anchor) => {
-        anchor.setAttribute("rel", "nofollow noopener noreferrer ugc");
-      });
-      card.append(header, message);
-      return card;
-    }));
+        const name = document.createElement("h3");
+        name.textContent = note.name || "Anon";
+        header.append(name);
+
+        const createdAt = parseMessageDate(note.created_at);
+        if (createdAt) {
+          const time = document.createElement("time");
+          time.className = "message-date";
+          time.dateTime = createdAt.toISOString();
+          time.title = dateTimeFormatter.format(createdAt);
+          time.textContent = dateFormatter.format(createdAt);
+          header.append(time);
+        }
+
+        const message = document.createElement("div");
+        message.className = "message-body";
+        appendSanitizedHtml(message, body);
+
+        main.append(header, message);
+        card.append(main);
+
+        if (reply) {
+          const replyEl = document.createElement("aside");
+          replyEl.className = "message-reply";
+          replyEl.setAttribute("aria-label", "Reply from Morax");
+
+          const replyHeader = document.createElement("header");
+          replyHeader.className = "message-reply-header";
+
+          const replyAuthor = document.createElement("span");
+          replyAuthor.className = "message-reply-author";
+          replyAuthor.textContent = "Morax";
+
+          replyHeader.append(replyAuthor);
+
+          const replyBody = document.createElement("div");
+          replyBody.className = "message-reply-body";
+          appendSanitizedHtml(replyBody, reply);
+
+          replyEl.append(replyHeader, replyBody);
+          card.append(replyEl);
+        }
+
+        return card;
+      }),
+    );
   } catch {
     list.textContent = "The guestbook is offline. Check back soon.";
   }

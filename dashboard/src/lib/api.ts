@@ -5,6 +5,7 @@ import type {
   CensusData,
   GuestbookEntry,
   GuestbookFilter,
+  GuestbookUpdateInput,
   NowData,
 } from "@/types";
 
@@ -174,6 +175,20 @@ export class DashboardApiClient {
       }
       throw err;
     }
+  }
+
+  async updateGuestbookEntry(
+    id: number,
+    payload: GuestbookUpdateInput,
+  ): Promise<GuestbookEntry> {
+    return this.request<GuestbookEntry>(
+      `/admin/guestbook/${id}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      },
+      true,
+    );
   }
 
   async acceptGuestbookEntry(id: number): Promise<void> {

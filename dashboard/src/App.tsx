@@ -21,6 +21,7 @@ import type {
   BlogPostDraft,
   DashboardTab,
   GuestbookEntry,
+  GuestbookUpdateInput,
   NowData,
   ToastItem,
 } from "@/types";
@@ -260,6 +261,51 @@ export function App() {
     [guestbook],
   );
 
+  async function handleUpdateGuestbook(
+    id: number,
+    update: GuestbookUpdateInput,
+  ): Promise<boolean> {
+    let updatedEntry: GuestbookEntry | null = null;
+    if (session?.mode === "live" && apiClient) {
+      try {
+        updatedEntry = await apiClient.updateGuestbookEntry(id, update);
+      } catch (err) {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          handleLogout();
+          return false;
+        }
+        pushToast(
+          "danger",
+          err instanceof Error ? err.message : "Failed to update message.",
+        );
+        return false;
+      }
+    }
+
+    const normalizedName = update.name.trim() || "Anon";
+    const normalizedMessage = update.message.trim();
+
+    setGuestbook((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        if (updatedEntry) return updatedEntry;
+        return {
+          ...item,
+          name: normalizedName,
+          message: normalizedMessage,
+          is_published:
+            update.is_published !== undefined
+              ? update.is_published
+                ? 1
+                : 0
+              : item.is_published,
+        };
+      }),
+    );
+    pushToast("ok", `Updated guestbook entry #${id}.`);
+    return true;
+  }
+
   async function handleAcceptGuestbook(id: number) {
     if (session?.mode === "live" && apiClient) {
       try {
@@ -481,6 +527,7 @@ export function App() {
             adminApiAvailable={guestbookAdminAvailable}
             sessionMode={session.mode}
             onRefresh={() => void syncGuestbook()}
+            onUpdate={handleUpdateGuestbook}
             onAccept={handleAcceptGuestbook}
             onDelete={handleDeleteGuestbook}
             onNukeIp={handleNukeGuestbookIp}

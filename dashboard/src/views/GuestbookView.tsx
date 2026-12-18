@@ -1,14 +1,27 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Check,
+  CornerDownRight,
   Flame,
   MessageSquare,
+  Pencil,
   RefreshCw,
+  Save,
   Search,
   Trash2,
+  X,
 } from "lucide-react";
-import { formatTimestamp } from "@/lib/format";
-import type { GuestbookEntry, GuestbookFilter, SessionMode } from "@/types";
+import {
+  formatTimestamp,
+  hasGuestbookReplyDelimiter,
+  splitGuestbookReply,
+} from "@/lib/format";
+import type {
+  GuestbookEntry,
+  GuestbookFilter,
+  GuestbookUpdateInput,
+  SessionMode,
+} from "@/types";
 
 interface GuestbookViewProps {
   entries: GuestbookEntry[];
@@ -16,6 +29,7 @@ interface GuestbookViewProps {
   adminApiAvailable: boolean;
   sessionMode: SessionMode;
   onRefresh: () => void;
+  onUpdate: (id: number, update: GuestbookUpdateInput) => Promise<boolean>;
   onAccept: (id: number) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
   onNukeIp: (ipHash: string) => Promise<void>;
@@ -31,6 +45,7 @@ export function GuestbookView({
   adminApiAvailable,
   sessionMode,
   onRefresh,
+  onUpdate,
   onAccept,
   onDelete,
   onNukeIp,
@@ -39,6 +54,12 @@ export function GuestbookView({
   const [query, setQuery] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [confirmNukeIp, setConfirmNukeIp] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editMessage, setEditMessage] = useState("");
+  const [editPublished, setEditPublished] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -85,6 +106,59 @@ export function GuestbookView({
     }
   }
 
+  function startEdit(entry: GuestbookEntry) {
+    setConfirmNukeIp(null);
+    setEditingId(entry.id);
+    setEditName(entry.name);
+    setEditMessage(entry.message);
+    setEditPublished(isPublished(entry));
+    setEditError(null);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditError(null);
+  }
+
+  function insertReplyDelimiter() {
+    setEditMessage((prev) => {
+      if (hasGuestbookReplyDelimiter(prev)) return prev;
+      const base = prev.trimEnd();
+      return base ? `${base}\n---\n` : "";
+    });
+    window.requestAnimationFrame(() => {
+      const textarea = editTextareaRef.current;
+      if (!textarea) return;
+      textarea.focus();
+      const end = textarea.value.length;
+      textarea.setSelectionRange(end, end);
+    });
+  }
+
+  async function submitEdit(id: number) {
+    if (!editMessage.trim()) {
+      setEditError("Message cannot be empty.");
+      return;
+    }
+
+    setEditError(null);
+    setBusyKey(`edit-${id}`);
+    try {
+      const ok = await onUpdate(id, {
+        name: editName,
+        message: editMessage,
+        is_published: editPublished,
+      });
+      if (ok) {
+        setEditingId(null);
+      }
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  const moderationDisabled = !adminApiAvailable && sessionMode === "live";
+
   return (
     <section aria-labelledby="guestbook-heading">
       <div className="page-header">
@@ -95,8 +169,9 @@ export function GuestbookView({
           </p>
           <h1 id="guestbook-heading">Guestbook Moderation</h1>
           <p>
-            Review incoming submissions, publish approved notes to morax.dev/guest,
-            remove spam, or nuke all entries from an abusive IP hash.
+            Review incoming submissions, edit note details, publish approved
+            notes to morax.dev/guest, remove spam, or nuke all entries from an
+            abusive IP hash.
           </p>
         </div>
         <div className="page-header-actions">
@@ -198,13 +273,19 @@ export function GuestbookView({
               const pub = isPublished(entry);
               const ip = entry.ip_address;
               const ipCount = ip ? (ipFrequency.get(ip) ?? 1) : 0;
+              const isEditing = editingId === entry.id;
+              const isSavingEdit = busyKey === `edit-${entry.id}`;
               const isBusy =
                 busyKey === `accept-${entry.id}` ||
+                isSavingEdit ||
                 busyKey === `delete-${entry.id}` ||
                 (ip ? busyKey === `nuke-${ip}` : false);
 
               return (
-                <article className="mod-item" key={entry.id}>
+                <article
+                  className={`mod-item ${isEditing ? "mod-item-editing" : ""}`}
+                  key={entry.id}
+                >
                   <div className="mod-item-head">
                     <div className="mod-author">
                       <span className="mod-id">#{entry.id}</span>
@@ -212,6 +293,9 @@ export function GuestbookView({
                       <span className={`tag ${pub ? "tag-ok" : "tag-warn"}`}>
                         {pub ? "PUBLISHED" : "PENDING"}
                       </span>
+                      {isEditing && (
+                        <span className="tag tag-primary">EDITING</span>
+                      )}
                     </div>
 
                     <div className="mod-meta">
@@ -228,72 +312,222 @@ export function GuestbookView({
                     </div>
                   </div>
 
-                  <p className="mod-message">{entry.message}</p>
-
-                  <div className="mod-actions">
-                    {!pub && (
-                      <button
-                        type="button"
-                        className="btn btn-ok btn-sm"
-                        disabled={isBusy || (!adminApiAvailable && sessionMode === "live")}
-                        onClick={() =>
-                          runAction(`accept-${entry.id}`, () => onAccept(entry.id))
+                  {isEditing ? (
+                    <form
+                      className="mod-edit-form"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void submitEdit(entry.id);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && !isBusy) {
+                          e.preventDefault();
+                          cancelEdit();
                         }
-                      >
-                        <Check size={13} aria-hidden="true" />
-                        <span>Approve</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      disabled={isBusy || (!adminApiAvailable && sessionMode === "live")}
-                      onClick={() =>
-                        runAction(`delete-${entry.id}`, () => onDelete(entry.id))
-                      }
+                      }}
                     >
-                      <Trash2 size={13} aria-hidden="true" />
-                      <span>Delete</span>
-                    </button>
+                      <div className="mod-edit-row">
+                        <div className="field mod-edit-name">
+                          <label
+                            htmlFor={`gb-edit-name-${entry.id}`}
+                            className="field-label"
+                          >
+                            Author
+                          </label>
+                          <input
+                            id={`gb-edit-name-${entry.id}`}
+                            type="text"
+                            className="input"
+                            placeholder="Anon"
+                            value={editName}
+                            disabled={isBusy}
+                            onChange={(e) => setEditName(e.target.value)}
+                          />
+                        </div>
 
-                    {ip && confirmNukeIp !== ip && (
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        disabled={isBusy || (!adminApiAvailable && sessionMode === "live")}
-                        onClick={() => setConfirmNukeIp(ip)}
-                      >
-                        <Flame size={13} aria-hidden="true" />
-                        <span>
-                          Nuke IP{ipCount > 1 ? ` (${ipCount})` : ""}
-                        </span>
-                      </button>
-                    )}
+                        <label className="checkbox-row mod-edit-publish">
+                          <input
+                            type="checkbox"
+                            checked={editPublished}
+                            disabled={isBusy}
+                            onChange={(e) => setEditPublished(e.target.checked)}
+                          />
+                          <span>Published on morax.dev/guest</span>
+                        </label>
+                      </div>
 
-                    {ip && confirmNukeIp === ip && (
-                      <>
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
+                      <div className="field">
+                        <div className="mod-edit-field-head">
+                          <label
+                            htmlFor={`gb-edit-message-${entry.id}`}
+                            className="field-label"
+                          >
+                            Message
+                          </label>
+                          {hasGuestbookReplyDelimiter(editMessage) ? (
+                            <span className="mod-edit-hint">
+                              Reply split on <code>---</code>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-xs"
+                              disabled={isBusy || !editMessage.trim()}
+                              onClick={insertReplyDelimiter}
+                            >
+                              <CornerDownRight size={12} aria-hidden="true" />
+                              <span>Add Reply (---)</span>
+                            </button>
+                          )}
+                        </div>
+                        <textarea
+                          ref={editTextareaRef}
+                          id={`gb-edit-message-${entry.id}`}
+                          className="textarea mod-edit-textarea"
+                          value={editMessage}
                           disabled={isBusy}
-                          onClick={() =>
-                            runAction(`nuke-${ip}`, () => onNukeIp(ip))
-                          }
+                          onChange={(e) => {
+                            setEditMessage(e.target.value);
+                            if (editError) setEditError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (
+                              (e.metaKey || e.ctrlKey) &&
+                              e.key === "Enter" &&
+                              !isBusy
+                            ) {
+                              e.preventDefault();
+                              void submitEdit(entry.id);
+                            }
+                          }}
+                        />
+                      </div>
+
+                      {editError && (
+                        <div className="error-box" role="alert">
+                          {editError}
+                        </div>
+                      )}
+
+                      <div className="mod-actions">
+                        <button
+                          type="submit"
+                          className="btn btn-primary btn-sm"
+                          disabled={isBusy || moderationDisabled}
                         >
-                          <Flame size={13} aria-hidden="true" />
-                          <span>Confirm Nuke All ({ipCount})</span>
+                          <Save size={13} aria-hidden="true" />
+                          <span>{isSavingEdit ? "Saving..." : "Save Changes"}</span>
                         </button>
                         <button
                           type="button"
                           className="btn btn-outline btn-sm"
-                          onClick={() => setConfirmNukeIp(null)}
+                          disabled={isBusy}
+                          onClick={cancelEdit}
                         >
-                          Cancel
+                          <X size={13} aria-hidden="true" />
+                          <span>Cancel</span>
                         </button>
-                      </>
-                    )}
-                  </div>
+                      </div>
+                    </form>
+                  ) : (
+                    (() => {
+                      const parsed = splitGuestbookReply(entry.message);
+                      return (
+                        <>
+                          <p className="mod-message">{parsed.body}</p>
+
+                          {parsed.reply && (
+                            <aside
+                              className="mod-reply"
+                              aria-label="Reply from Morax"
+                            >
+                              <span className="mod-reply-author">Morax</span>
+                              <p className="mod-reply-body">{parsed.reply}</p>
+                            </aside>
+                          )}
+
+                          <div className="mod-actions">
+                        {!pub && (
+                          <button
+                            type="button"
+                            className="btn btn-ok btn-sm"
+                            disabled={isBusy || moderationDisabled}
+                            onClick={() =>
+                              runAction(`accept-${entry.id}`, () =>
+                                onAccept(entry.id),
+                              )
+                            }
+                          >
+                            <Check size={13} aria-hidden="true" />
+                            <span>Approve</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          disabled={isBusy || moderationDisabled}
+                          onClick={() => startEdit(entry)}
+                        >
+                          <Pencil size={13} aria-hidden="true" />
+                          <span>Edit</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          disabled={isBusy || moderationDisabled}
+                          onClick={() =>
+                            runAction(`delete-${entry.id}`, () =>
+                              onDelete(entry.id),
+                            )
+                          }
+                        >
+                          <Trash2 size={13} aria-hidden="true" />
+                          <span>Delete</span>
+                        </button>
+
+                        {ip && confirmNukeIp !== ip && (
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            disabled={isBusy || moderationDisabled}
+                            onClick={() => setConfirmNukeIp(ip)}
+                          >
+                            <Flame size={13} aria-hidden="true" />
+                            <span>
+                              Nuke IP{ipCount > 1 ? ` (${ipCount})` : ""}
+                            </span>
+                          </button>
+                        )}
+
+                        {ip && confirmNukeIp === ip && (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              disabled={isBusy}
+                              onClick={() =>
+                                runAction(`nuke-${ip}`, () => onNukeIp(ip))
+                              }
+                            >
+                              <Flame size={13} aria-hidden="true" />
+                              <span>Confirm Nuke All ({ipCount})</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={() => setConfirmNukeIp(null)}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </>
+                      );
+                    })()
+                  )}
                 </article>
               );
             })}

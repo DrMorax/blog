@@ -130,11 +130,15 @@ import { API_URL } from "@/config";
 
         .guest-notes .message {
             min-width: 0;
-            padding: 0.95rem 1rem;
+            padding: 0;
             border: 1px solid var(--border-color);
             border-inline-start: 2px solid var(--primary-color);
             border-radius: 0;
             background: var(--card-background-color);
+        }
+
+        .guest-notes .message-main {
+            padding: 0.95rem 1rem;
         }
 
         .guest-notes .message-header {
@@ -169,6 +173,46 @@ import { API_URL } from "@/config";
             font-size: 0.94rem;
             line-height: 1.55;
             overflow-x: auto;
+        }
+
+        .guest-notes .message-reply {
+            padding: 0.78rem 1rem 0.88rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--accent-color);
+        }
+
+        .guest-notes .message-reply-header {
+            margin-bottom: 0.38rem;
+        }
+
+        .guest-notes .message-reply-author {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--primary-color);
+        }
+
+        .guest-notes .message-reply-body {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: color-mix(in srgb, var(--color) 92%, var(--muted-color));
+            overflow-x: auto;
+        }
+
+        .guest-notes :is(.message-body, .message-reply-body) > :first-child {
+            margin-top: 0;
+        }
+
+        .guest-notes :is(.message-body, .message-reply-body) > :last-child {
+            margin-bottom: 0;
+        }
+
+        .guest-notes :is(.message-body, .message-reply-body) a {
+            color: var(--primary-color);
+            text-underline-offset: 0.2em;
         }
 
         .guest-notes .message img {
