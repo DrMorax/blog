@@ -55,21 +55,8 @@ import ThemeMenu from "./ThemeMenu.astro";
         position: relative;
         width: 100%;
         height: var(--nav-height);
+        background-color: var(--background-color);
         border-bottom: 1px solid var(--border-color);
-    }
-
-    .masthead::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        background-color: color-mix(
-            in srgb,
-            var(--background-color) 90%,
-            transparent
-        );
-        backdrop-filter: blur(10px);
     }
 
     .masthead-inner {
