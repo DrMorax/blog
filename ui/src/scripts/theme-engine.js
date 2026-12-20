@@ -83,7 +83,7 @@ const REACTIONS = {
   "hydro+pyro": {
     id: "vaporize",
     name: "Vaporize",
-    flavor: "2x elemental heat — steam rises.",
+    flavor: "2x elemental heat - steam rises.",
     fx: "steam",
   },
   "cryo+pyro": {
@@ -187,11 +187,15 @@ export function isAbyssUnlocked() {
 
 export function getActivePalette() {
   const root = document.documentElement;
-  return ALL_PALETTES.find((p) => root.classList.contains(p)) || DEFAULT_PALETTE;
+  return (
+    ALL_PALETTES.find((p) => root.classList.contains(p)) || DEFAULT_PALETTE
+  );
 }
 
 export function getActiveMode() {
-  return document.documentElement.classList.contains("light") ? "light" : "dark";
+  return document.documentElement.classList.contains("light")
+    ? "light"
+    : "dark";
 }
 
 export function getCustomColor() {
@@ -211,10 +215,18 @@ const REACTION_CATALOG = [
   { id: "melt", name: "Melt", formula: "Cryo + Pyro" },
   { id: "freeze", name: "Freeze", formula: "Cryo + Hydro" },
   { id: "overload", name: "Overload", formula: "Electro + Pyro" },
-  { id: "electro-charged", name: "Electro-Charged", formula: "Electro + Hydro" },
+  {
+    id: "electro-charged",
+    name: "Electro-Charged",
+    formula: "Electro + Hydro",
+  },
   { id: "superconduct", name: "Superconduct", formula: "Cryo + Electro" },
   { id: "swirl", name: "Swirl", formula: "Anemo + Pyro/Hydro/Electro/Cryo" },
-  { id: "crystallize", name: "Crystallize", formula: "Geo + Pyro/Hydro/Electro/Cryo" },
+  {
+    id: "crystallize",
+    name: "Crystallize",
+    formula: "Geo + Pyro/Hydro/Electro/Cryo",
+  },
   { id: "burning", name: "Burning", formula: "Dendro + Pyro" },
   { id: "bloom", name: "Bloom", formula: "Dendro + Hydro" },
   { id: "quicken", name: "Quicken", formula: "Dendro + Electro" },
@@ -283,7 +295,7 @@ function lookupReaction(prev, next) {
     return {
       id: "crystallize",
       name: "Crystallize",
-      flavor: "Morax approves — elemental shard formed.",
+      flavor: "Morax approves - elemental shard formed.",
       fx: "shard",
     };
   }
@@ -313,7 +325,11 @@ function showToast({ title, badge, subtitle }) {
   }, 2600);
 }
 
-function spawnParticles(layer, origin, { count, color, shape, spreadY, spreadX }) {
+function spawnParticles(
+  layer,
+  origin,
+  { count, color, shape, spreadY, spreadX },
+) {
   const frag = document.createDocumentFragment();
   for (let i = 0; i < count; i++) {
     const el = document.createElement("span");
@@ -488,7 +504,7 @@ function updateMenuUI({ syncTab = false } = {}) {
   if (counterEl) {
     counterEl.textContent = `${baseCount}/${BASE_REACTION_IDS.length}`;
     counterEl.title = unlocked
-      ? "All elemental paths open — Abyss unlocked"
+      ? "All elemental paths open - Abyss unlocked"
       : "Mix elements by switching palettes to discover reactions";
   }
 }
@@ -560,13 +576,14 @@ export function initThemeEngine() {
 
   // 2. Custom color & palette initialization
   function syncCustomColorUI(hex) {
-    document
-      .querySelectorAll("[data-custom-color-input]")
-      .forEach((input) => {
-        if (input instanceof HTMLInputElement && input.value.toLowerCase() !== hex) {
-          input.value = hex;
-        }
-      });
+    document.querySelectorAll("[data-custom-color-input]").forEach((input) => {
+      if (
+        input instanceof HTMLInputElement &&
+        input.value.toLowerCase() !== hex
+      ) {
+        input.value = hex;
+      }
+    });
     document.querySelectorAll("[data-custom-color-hex]").forEach((el) => {
       el.textContent = hex;
     });
@@ -596,7 +613,10 @@ export function initThemeEngine() {
     );
   }
 
-  function applyPalette(nextPalette, { event = null, trigger = null, silent = false } = {}) {
+  function applyPalette(
+    nextPalette,
+    { event = null, trigger = null, silent = false } = {},
+  ) {
     if (!ALL_PALETTES.includes(nextPalette)) return false;
     if (nextPalette === SECRET_PALETTE && !isAbyssUnlocked() && !silent) {
       return false;
@@ -634,7 +654,9 @@ export function initThemeEngine() {
         discovered.add(reaction.id);
         saveDiscoveredReactions(discovered);
       }
-      const baseFound = BASE_REACTION_IDS.filter((id) => discovered.has(id)).length;
+      const baseFound = BASE_REACTION_IDS.filter((id) =>
+        discovered.has(id),
+      ).length;
 
       updateMenuUI();
       playReactionEffect(reaction.fx, origin, reducedMotion);
@@ -729,7 +751,7 @@ export function initThemeEngine() {
     showToast({
       title: already ? "✦ Abyssal Resonance" : "✦ Secret Palette Unlocked!",
       badge: "8th Element",
-      subtitle: `${reason} — Abyss is now available in the theme menu.`,
+      subtitle: `${reason} - Abyss is now available in the theme menu.`,
     });
   }
 

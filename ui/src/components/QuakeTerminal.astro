@@ -26,8 +26,7 @@ const publishedPosts = allPosts
     class="quake-backdrop"
     hidden
     aria-hidden="true"
->
-</div>
+></div>
 
 <section
     id="quake-terminal"
@@ -42,10 +41,13 @@ const publishedPosts = allPosts
         <div class="quake-title">
             <span class="quake-dot" aria-hidden="true"></span>
             <span class="quake-host">morax-sh</span>
-            <span class="quake-path" data-term-cwd>~</span>
+            <span class="quake-path" data-term-cwd>
+                ~
+            </span>
         </div>
         <div class="quake-hints" aria-hidden="true">
-            <kbd>Tab</kbd> complete · <kbd>↑↓</kbd> history · <kbd>Esc</kbd> close
+            <kbd>Tab</kbd> complete · <kbd>↑↓</kbd> history · <kbd>Esc</kbd>{" "}
+            close
         </div>
         <button
             type="button"
@@ -63,12 +65,16 @@ const publishedPosts = allPosts
         role="log"
         aria-live="polite"
         aria-relevant="additions"
-    >
-    </div>
+    ></div>
 
     <form class="quake-form" data-term-form autocomplete="off">
         <label class="quake-prompt" for="quake-input">
-            <span class="prompt-user">visitor</span>@<span class="prompt-host">morax</span>:<span class="prompt-dir" data-term-prompt-dir>~</span>$
+            <span class="prompt-user">visitor</span>@
+            <span class="prompt-host">morax</span>:
+            <span class="prompt-dir" data-term-prompt-dir>
+                ~
+            </span>
+            $
         </label>
         <input
             id="quake-input"
@@ -94,7 +100,8 @@ const publishedPosts = allPosts
 >
     <div class="panic-inner">
         <p id="kernel-panic-title" class="panic-banner">
-            [ 0.000000 ] KERNEL PANIC — not syncing: Attempted to kill morax.dev!
+            [ 0.000000 ] KERNEL PANIC - not syncing: Attempted to kill
+            morax.dev!
         </p>
         <pre class="panic-trace" data-panic-trace></pre>
         <button type="button" class="panic-reboot" data-panic-reboot>

@@ -87,7 +87,7 @@ function safeExternalUrl(raw) {
 }
 
 function formatNumber(value) {
-  if (!Number.isFinite(Number(value))) return "—";
+  if (!Number.isFinite(Number(value))) return "-";
   return new Intl.NumberFormat("en").format(Number(value));
 }
 
@@ -98,7 +98,7 @@ function formatPercent(value) {
 }
 
 function formatDate(unixSec) {
-  if (!unixSec) return "—";
+  if (!unixSec) return "-";
   return new Intl.DateTimeFormat("en", {
     year: "numeric",
     month: "short",
@@ -107,7 +107,7 @@ function formatDate(unixSec) {
 }
 
 function formatRelativeTime(unixSec) {
-  if (!unixSec) return "—";
+  if (!unixSec) return "-";
   const diffSec = Math.max(0, Math.floor(Date.now() / 1000) - Number(unixSec));
   if (diffSec < 60) return "just now";
   if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
@@ -117,7 +117,9 @@ function formatRelativeTime(unixSec) {
 }
 
 function getModeLabel(key) {
-  return MODE_LABELS[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : "—");
+  return (
+    MODE_LABELS[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : "-")
+  );
 }
 
 function el(tag, className, text) {
@@ -150,10 +152,7 @@ function buildWdlBar(win, draw, loss) {
   const total = win + draw + loss;
   const bar = el("div", "chess-wdl-bar");
   bar.setAttribute("role", "img");
-  bar.setAttribute(
-    "aria-label",
-    `${win} wins, ${draw} draws, ${loss} losses`,
-  );
+  bar.setAttribute("aria-label", `${win} wins, ${draw} draws, ${loss} losses`);
 
   if (total <= 0) return bar;
 
@@ -205,8 +204,8 @@ export function initNowChess(container) {
     })
     .catch((err) => {
       if (err?.name === "AbortError") return;
-      if (rapidEl) rapidEl.textContent = "—";
-      if (blitzEl) blitzEl.textContent = "—";
+      if (rapidEl) rapidEl.textContent = "-";
+      if (blitzEl) blitzEl.textContent = "-";
       if (statusEl) statusEl.textContent = "Offline";
       widget.setAttribute("data-chess-state", "error");
     });
@@ -293,11 +292,13 @@ export function initChessPage(container) {
     headText.append(nameLine);
 
     const badges = el("div", "chess-meta-badges");
-    if (p.league) badges.append(el("span", "chess-pill is-accent", `${p.league} League`));
+    if (p.league)
+      badges.append(el("span", "chess-pill is-accent", `${p.league} League`));
     if (p.country_code) badges.append(el("span", "chess-pill", p.country_code));
     if (p.location) badges.append(el("span", "chess-pill", p.location));
     if (p.status) badges.append(el("span", "chess-pill", p.status));
-    if (p.verified) badges.append(el("span", "chess-pill is-accent", "Verified"));
+    if (p.verified)
+      badges.append(el("span", "chess-pill is-accent", "Verified"));
     if (badges.childNodes.length) headText.append(badges);
 
     const subMeta = el("dl", "chess-profile-meta");
@@ -336,12 +337,12 @@ export function initChessPage(container) {
     const careerStats = [
       {
         label: "Highest Current",
-        value: s.highest_rating ? formatNumber(s.highest_rating) : "—",
+        value: s.highest_rating ? formatNumber(s.highest_rating) : "-",
         sub: s.highest_mode ? getModeLabel(s.highest_mode) : "Unrated",
       },
       {
         label: "All-Time Peak",
-        value: s.best_ever_rating ? formatNumber(s.best_ever_rating) : "—",
+        value: s.best_ever_rating ? formatNumber(s.best_ever_rating) : "-",
         sub: s.best_ever_mode ? getModeLabel(s.best_ever_mode) : "Unrated",
       },
       {
@@ -353,7 +354,7 @@ export function initChessPage(container) {
         label: "Record (W-D-L)",
         value: `${formatNumber(s.total_win || 0)}-${formatNumber(s.total_draw || 0)}-${formatNumber(s.total_loss || 0)}`,
         sub: s.total_games
-          ? `${formatPercent(((s.total_win || 0) + (s.total_draw || 0) * 0.5) / s.total_games * 100)} score`
+          ? `${formatPercent((((s.total_win || 0) + (s.total_draw || 0) * 0.5) / s.total_games) * 100)} score`
           : "No games yet",
       },
     ];
@@ -371,7 +372,9 @@ export function initChessPage(container) {
     overviewHost.append(headlineGrid);
     if ((s.total_games || 0) > 0) {
       const barWrap = el("div", "chess-career-bar");
-      barWrap.append(buildWdlBar(s.total_win || 0, s.total_draw || 0, s.total_loss || 0));
+      barWrap.append(
+        buildWdlBar(s.total_win || 0, s.total_draw || 0, s.total_loss || 0),
+      );
       const legend = el("div", "chess-wdl-legend");
       legend.append(
         el("span", "is-win", `W ${formatNumber(s.total_win || 0)}`),
@@ -389,7 +392,9 @@ export function initChessPage(container) {
     const stats = data.stats || {};
 
     const playedModes = MODE_ORDER.filter((m) => stats[m]);
-    const listToRender = playedModes.length ? playedModes : ["rapid", "blitz", "bullet", "daily"];
+    const listToRender = playedModes.length
+      ? playedModes
+      : ["rapid", "blitz", "bullet", "daily"];
 
     listToRender.forEach((modeKey) => {
       const mode = stats[modeKey];
@@ -408,7 +413,7 @@ export function initChessPage(container) {
 
       if (!mode) {
         card.append(
-          el("div", "chess-mode-rating", "—"),
+          el("div", "chess-mode-rating", "-"),
           el("p", "chess-mode-empty", "No rated games recorded yet."),
         );
         modesGrid.append(card);
@@ -416,7 +421,9 @@ export function initChessPage(container) {
       }
 
       const ratingRow = el("div", "chess-mode-rating-row");
-      ratingRow.append(el("div", "chess-mode-rating", formatNumber(mode.rating)));
+      ratingRow.append(
+        el("div", "chess-mode-rating", formatNumber(mode.rating)),
+      );
       if (mode.rd) {
         ratingRow.append(el("span", "chess-mode-rd", `±${mode.rd} RD`));
       }
@@ -430,7 +437,11 @@ export function initChessPage(container) {
           `Peak ${formatNumber(mode.best_rating)}${mode.best_date ? ` · ${formatDate(mode.best_date)}` : ""}`,
         );
         peakRow.append(peakText);
-        const peakLink = makeExternalLink(mode.best_game, "Game ↗", "chess-inline-link");
+        const peakLink = makeExternalLink(
+          mode.best_game,
+          "Game ↗",
+          "chess-inline-link",
+        );
         if (peakLink) peakRow.append(peakLink);
       } else {
         peakRow.append(el("span", "", "Peak rating pending"));
@@ -470,14 +481,18 @@ export function initChessPage(container) {
       cards.push({
         label: "Tactics Peak",
         value: formatNumber(t.highest_rating),
-        meta: t.highest_date ? `Set ${formatDate(t.highest_date)}` : "All-time best",
+        meta: t.highest_date
+          ? `Set ${formatDate(t.highest_date)}`
+          : "All-time best",
       });
     }
     if (t?.lowest_rating) {
       cards.push({
         label: "Tactics Floor",
         value: formatNumber(t.lowest_rating),
-        meta: t.lowest_date ? `Logged ${formatDate(t.lowest_date)}` : "Historical low",
+        meta: t.lowest_date
+          ? `Logged ${formatDate(t.lowest_date)}`
+          : "Historical low",
       });
     }
     if (pr?.best_score) {
@@ -535,10 +550,15 @@ export function initChessPage(container) {
     chartHost.replaceChildren();
 
     if (!availableModes.length) {
-      if (chartDeltaEl) chartDeltaEl.textContent = "—";
-      if (chartReadoutEl) chartReadoutEl.textContent = "No recent rated games to plot.";
+      if (chartDeltaEl) chartDeltaEl.textContent = "-";
+      if (chartReadoutEl)
+        chartReadoutEl.textContent = "No recent rated games to plot.";
       chartHost.append(
-        el("p", "chess-empty-note", "Play a few rated games to generate a trajectory curve."),
+        el(
+          "p",
+          "chess-empty-note",
+          "Play a few rated games to generate a trajectory curve.",
+        ),
       );
       return;
     }
@@ -646,15 +666,21 @@ export function initChessPage(container) {
 
     // Area polygon under line
     const coords = points.map((pt, i) => [xFor(i), yFor(pt.rating)]);
-    const linePoints = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const linePoints = coords
+      .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
+      .join(" ");
     const areaPoints = [
       `${coords[0][0].toFixed(1)},${(padT + plotH).toFixed(1)}`,
       ...coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`),
       `${coords[coords.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)}`,
     ].join(" ");
 
-    svg.append(svgEl("polygon", { points: areaPoints, class: "chess-chart-area" }));
-    svg.append(svgEl("polyline", { points: linePoints, class: "chess-chart-line" }));
+    svg.append(
+      svgEl("polygon", { points: areaPoints, class: "chess-chart-area" }),
+    );
+    svg.append(
+      svgEl("polyline", { points: linePoints, class: "chess-chart-line" }),
+    );
 
     // X-axis start & end dates
     const startLabel = svgEl("text", {
@@ -710,7 +736,9 @@ export function initChessPage(container) {
       formHost.replaceChildren();
       const form = Array.isArray(analytics.form) ? analytics.form : [];
       if (!form.length) {
-        formHost.append(el("span", "chess-empty-note", "No recent games found."));
+        formHost.append(
+          el("span", "chess-empty-note", "No recent games found."),
+        );
       } else {
         form.forEach((entry) => {
           const resultCls =
@@ -720,7 +748,9 @@ export function initChessPage(container) {
                 ? "is-loss"
                 : "is-draw";
           const safe = safeExternalUrl(entry.url);
-          const tile = safe ? el("a", `chess-form-tile ${resultCls}`, entry.result) : el("span", `chess-form-tile ${resultCls}`, entry.result);
+          const tile = safe
+            ? el("a", `chess-form-tile ${resultCls}`, entry.result)
+            : el("span", `chess-form-tile ${resultCls}`, entry.result);
           if (safe) {
             tile.href = safe;
             tile.target = "_blank";
@@ -760,8 +790,20 @@ export function initChessPage(container) {
 
     if (colorHost) {
       colorHost.replaceChildren();
-      const white = analytics.by_color?.white || { games: 0, win: 0, draw: 0, loss: 0, win_rate: 0 };
-      const black = analytics.by_color?.black || { games: 0, win: 0, draw: 0, loss: 0, win_rate: 0 };
+      const white = analytics.by_color?.white || {
+        games: 0,
+        win: 0,
+        draw: 0,
+        loss: 0,
+        win_rate: 0,
+      };
+      const black = analytics.by_color?.black || {
+        games: 0,
+        win: 0,
+        draw: 0,
+        loss: 0,
+        win_rate: 0,
+      };
 
       [
         { key: "white", label: "As White", rec: white },
@@ -770,8 +812,14 @@ export function initChessPage(container) {
         const box = el("div", "chess-color-box");
         const top = el("div", "chess-color-head");
         const nameWrap = el("span", "chess-color-name");
-        nameWrap.append(el("span", `chess-piece-swatch is-${key}`), document.createTextNode(label));
-        top.append(nameWrap, el("strong", "chess-color-wr", formatPercent(rec.win_rate)));
+        nameWrap.append(
+          el("span", `chess-piece-swatch is-${key}`),
+          document.createTextNode(label),
+        );
+        top.append(
+          nameWrap,
+          el("strong", "chess-color-wr", formatPercent(rec.win_rate)),
+        );
         box.append(top);
         box.append(buildWdlBar(rec.win, rec.draw, rec.loss));
         box.append(
@@ -791,9 +839,17 @@ export function initChessPage(container) {
 
     if (openingsHost) {
       openingsHost.replaceChildren();
-      const openings = Array.isArray(analytics.top_openings) ? analytics.top_openings : [];
+      const openings = Array.isArray(analytics.top_openings)
+        ? analytics.top_openings
+        : [];
       if (!openings.length) {
-        openingsHost.append(el("p", "chess-empty-note", "Not enough recent games with opening data."));
+        openingsHost.append(
+          el(
+            "p",
+            "chess-empty-note",
+            "Not enough recent games with opening data.",
+          ),
+        );
       } else {
         const list = el("ul", "chess-openings-list");
         openings.forEach((op) => {
@@ -806,12 +862,20 @@ export function initChessPage(container) {
           nameWrap.append(el("span", "chess-opening-name", op.name));
           top.append(
             nameWrap,
-            el("span", "chess-opening-score", `${formatPercent(op.win_rate)} · ${op.games}g`),
+            el(
+              "span",
+              "chess-opening-score",
+              `${formatPercent(op.win_rate)} · ${op.games}g`,
+            ),
           );
           li.append(top);
           li.append(buildWdlBar(op.win, op.draw, op.loss));
           li.append(
-            el("div", "chess-opening-sub", `${op.win}W · ${op.draw}D · ${op.loss}L`),
+            el(
+              "div",
+              "chess-opening-sub",
+              `${op.win}W · ${op.draw}D · ${op.loss}L`,
+            ),
           );
           list.append(li);
         });
@@ -824,20 +888,48 @@ export function initChessPage(container) {
       const term = analytics.terminations || {};
       const total = analytics.sample_size || 0;
       if (total <= 0) {
-        terminationsHost.append(el("p", "chess-empty-note", "No recent games to analyze."));
+        terminationsHost.append(
+          el("p", "chess-empty-note", "No recent games to analyze."),
+        );
       } else {
         const rows = [
-          { label: "Won by Checkmate", count: term.win_by_checkmate || 0, kind: "win" },
-          { label: "Won by Resignation", count: term.win_by_resignation || 0, kind: "win" },
-          { label: "Won on Time", count: term.win_by_timeout || 0, kind: "win" },
-          { label: "Lost by Checkmate", count: term.loss_by_checkmate || 0, kind: "loss" },
-          { label: "Lost by Resignation", count: term.loss_by_resignation || 0, kind: "loss" },
-          { label: "Lost on Time", count: term.loss_by_timeout || 0, kind: "loss" },
+          {
+            label: "Won by Checkmate",
+            count: term.win_by_checkmate || 0,
+            kind: "win",
+          },
+          {
+            label: "Won by Resignation",
+            count: term.win_by_resignation || 0,
+            kind: "win",
+          },
+          {
+            label: "Won on Time",
+            count: term.win_by_timeout || 0,
+            kind: "win",
+          },
+          {
+            label: "Lost by Checkmate",
+            count: term.loss_by_checkmate || 0,
+            kind: "loss",
+          },
+          {
+            label: "Lost by Resignation",
+            count: term.loss_by_resignation || 0,
+            kind: "loss",
+          },
+          {
+            label: "Lost on Time",
+            count: term.loss_by_timeout || 0,
+            kind: "loss",
+          },
           { label: "Draws", count: term.draws || 0, kind: "draw" },
         ].filter((r) => r.count > 0);
 
         if (!rows.length) {
-          terminationsHost.append(el("p", "chess-empty-note", "No termination breakdown yet."));
+          terminationsHost.append(
+            el("p", "chess-empty-note", "No termination breakdown yet."),
+          );
         } else {
           const maxCount = Math.max(...rows.map((r) => r.count), 1);
           const list = el("ul", "chess-term-list");
@@ -846,7 +938,11 @@ export function initChessPage(container) {
             const head = el("div", "chess-term-head");
             head.append(
               el("span", "", r.label),
-              el("span", "chess-term-count", `${r.count} (${formatPercent((r.count / total) * 100)})`),
+              el(
+                "span",
+                "chess-term-count",
+                `${r.count} (${formatPercent((r.count / total) * 100)})`,
+              ),
             );
             const track = el("div", "chess-term-track");
             const fill = el("span", `chess-term-fill is-${r.kind}`);
@@ -905,7 +1001,9 @@ export function initChessPage(container) {
 
     gamesHost.replaceChildren();
     if (!filtered.length) {
-      gamesHost.append(el("p", "chess-empty-note", "No recent games in this category."));
+      gamesHost.append(
+        el("p", "chess-empty-note", "No recent games in this category."),
+      );
       return;
     }
 
@@ -927,7 +1025,11 @@ export function initChessPage(container) {
         el("span", `chess-piece-swatch is-${g.color}`, ""),
         el("span", "chess-game-vs", "vs"),
         el("strong", "chess-game-opp", g.opponent || "Unknown"),
-        el("span", "chess-game-rating", g.opponent_rating ? `(${g.opponent_rating})` : ""),
+        el(
+          "span",
+          "chess-game-rating",
+          g.opponent_rating ? `(${g.opponent_rating})` : "",
+        ),
       );
       const subLine = el("div", "chess-game-sub");
       const metaBits = [
@@ -951,8 +1053,14 @@ export function initChessPage(container) {
 
       // Date + Link column
       const rightCol = el("div", "chess-game-right");
-      rightCol.append(el("time", "chess-game-date", formatRelativeTime(g.end_time)));
-      const reviewLink = makeExternalLink(g.url, "Review →", "chess-inline-link");
+      rightCol.append(
+        el("time", "chess-game-date", formatRelativeTime(g.end_time)),
+      );
+      const reviewLink = makeExternalLink(
+        g.url,
+        "Review →",
+        "chess-inline-link",
+      );
       if (reviewLink) rightCol.append(reviewLink);
 
       li.append(outcomeCol, matchupCol, rightCol);

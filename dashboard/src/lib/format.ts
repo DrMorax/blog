@@ -24,7 +24,7 @@ export function formatNumber(n: number): string {
 }
 
 export function formatTimestamp(value: string): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const normalized = value.includes("T")
     ? value
     : value.replace(" ", "T") + "Z";

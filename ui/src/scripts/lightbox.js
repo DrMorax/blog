@@ -43,7 +43,7 @@ export function initLightbox(container) {
     const parts = [];
     if (source.alt) parts.push(source.alt);
     if (images.length > 1) parts.push(`${activeIndex + 1} / ${images.length}`);
-    captionEl.textContent = parts.join(" — ");
+    captionEl.textContent = parts.join(" - ");
     captionEl.hidden = parts.length === 0;
 
     const showNav = images.length > 1;

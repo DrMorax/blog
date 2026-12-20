@@ -1,8 +1,136 @@
 ---
+import { getFooterWebrings } from "@/data/links";
 
+const footerWebrings = getFooterWebrings();
+const allHostGated =
+    footerWebrings.length > 0 &&
+    footerWebrings.every((ring) => Boolean(ring.hostOnly));
 ---
 
 <footer class="colophon">
+    {
+        footerWebrings.length > 0 && (
+            <div
+                class="colophon-webrings"
+                data-webring-strip
+                hidden={allHostGated}
+            >
+                <div class="colophon-webrings-inner">
+                    <span class="colophon-webrings-label">Webrings</span>
+                    <nav class="colophon-webrings-nav" aria-label="Site webrings">
+                        {footerWebrings.map((ring) => (
+                            <div
+                                class="colophon-ring"
+                                data-webring-item
+                                data-webring-host={ring.hostOnly}
+                                hidden={Boolean(ring.hostOnly)}
+                            >
+                                {ring.kind === "static" && (
+                                    <span
+                                        class:list={[
+                                            "colophon-ring-static",
+                                            { "is-badge": Boolean(ring.badgeSrc) },
+                                        ]}
+                                    >
+                                        <a
+                                            class="colophon-ring-step"
+                                            href={ring.prevUrl}
+                                            target="_blank"
+                                            rel="noopener"
+                                            referrerpolicy="strict-origin-when-cross-origin"
+                                            data-barba-prevent
+                                            title={`Previous site in ${ring.name}`}
+                                            aria-label={`Previous site in ${ring.name}`}
+                                        >
+                                            ←
+                                        </a>
+                                        {ring.badgeSrc ? (
+                                            <a
+                                                class="colophon-ring-badge"
+                                                href={ring.indexUrl}
+                                                target="_blank"
+                                                rel="noopener"
+                                                referrerpolicy="strict-origin-when-cross-origin"
+                                                data-barba-prevent
+                                                title={ring.name}
+                                            >
+                                                <img
+                                                    src={ring.badgeSrc}
+                                                    alt={ring.name}
+                                                    width={ring.badgeWidth ?? 88}
+                                                    height={ring.badgeHeight ?? 31}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                />
+                                            </a>
+                                        ) : (
+                                            <a
+                                                class="colophon-ring-name"
+                                                href={ring.indexUrl}
+                                                target="_blank"
+                                                rel="noopener"
+                                                referrerpolicy="strict-origin-when-cross-origin"
+                                                data-barba-prevent
+                                            >
+                                                {ring.name}
+                                            </a>
+                                        )}
+                                        {ring.randomUrl && (
+                                            <a
+                                                class="colophon-ring-step"
+                                                href={ring.randomUrl}
+                                                target="_blank"
+                                                rel="noopener"
+                                                referrerpolicy="strict-origin-when-cross-origin"
+                                                data-barba-prevent
+                                                aria-label={`Random site in ${ring.name}`}
+                                                title="Random site"
+                                            >
+                                                ?
+                                            </a>
+                                        )}
+                                        <a
+                                            class="colophon-ring-step"
+                                            href={ring.nextUrl}
+                                            target="_blank"
+                                            rel="noopener"
+                                            referrerpolicy="strict-origin-when-cross-origin"
+                                            data-barba-prevent
+                                            title={`Next site in ${ring.name}`}
+                                            aria-label={`Next site in ${ring.name}`}
+                                        >
+                                            →
+                                        </a>
+                                    </span>
+                                )}
+
+                                {ring.kind === "script" && (
+                                    <div
+                                        id={ring.containerId}
+                                        class="colophon-ring-script"
+                                        data-webring-scripts={JSON.stringify(ring.scripts)}
+                                        data-webring-stylesheet={ring.stylesheet}
+                                    ></div>
+                                )}
+
+                                {ring.kind === "iframe" && (
+                                    <div
+                                        class="colophon-ring-iframe"
+                                        data-webring-iframe-slot
+                                        data-iframe-src={ring.iframeSrc}
+                                        data-iframe-title={ring.title ?? `${ring.name} webring`}
+                                        data-iframe-width={ring.width}
+                                        data-iframe-height={ring.height}
+                                    ></div>
+                                )}
+                            </div>
+                        ))}
+                    </nav>
+                </div>
+            </div>
+        )
+    }
+
     <div class="colophon-inner">
         <div class="colophon-quote">
             <span class="colophon-mark" aria-hidden="true">//</span>
@@ -17,6 +145,7 @@
             ></span>
             <a href="/rss.xml" class="colophon-item" data-barba-prevent>RSS</a>
             <a href="/posts" class="colophon-item">Archive</a>
+            <a href="/links" class="colophon-item">Links</a>
             <button type="button" class="colophon-item" data-open-terminal>
                 Terminal [~]
             </button>
@@ -49,6 +178,101 @@
         width: 100%;
         border-top: 1px solid var(--border-color);
         color: var(--muted-color);
+    }
+
+    .colophon-webrings {
+        width: 100%;
+        border-bottom: 1px solid var(--rule-color);
+        background-color: var(--surface-subtle);
+    }
+
+    .colophon-webrings[hidden],
+    .colophon-ring[hidden] {
+        display: none;
+    }
+
+    .colophon-webrings-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem 1.15rem;
+        width: 100%;
+        max-width: var(--max-page-width);
+        margin-inline: auto;
+        padding: 0.7rem var(--gutter);
+    }
+
+    .colophon-webrings-label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--primary-color);
+    }
+
+    .colophon-webrings-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem 0.65rem;
+    }
+
+    .colophon-ring-static {
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid var(--border-color);
+        background-color: var(--card-background-color);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+    }
+
+    .colophon-ring-step,
+    .colophon-ring-name {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.24rem 0.48rem;
+        color: var(--muted-color);
+        text-decoration: none;
+        line-height: 1.2;
+    }
+
+    .colophon-ring-name {
+        color: var(--color);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        border-inline: 1px solid var(--rule-color);
+    }
+
+    .colophon-ring-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px;
+        border-inline: 1px solid var(--rule-color);
+        background-color: var(--background-color);
+    }
+
+    .colophon-ring-badge img {
+        display: block;
+    }
+
+    .colophon-ring-step + .colophon-ring-step {
+        border-inline-start: 1px solid var(--rule-color);
+    }
+
+    :is(.colophon-ring-step, .colophon-ring-name):is(:hover, :focus-visible) {
+        color: var(--primary-color);
+        background-color: var(--accent-color);
+    }
+
+    .colophon-ring-badge:is(:hover, :focus-visible) img {
+        filter: brightness(1.18) drop-shadow(0 1px 5px #ffe779);
+    }
+
+    .colophon-ring-iframe iframe {
+        display: block;
+        border: 0;
+        max-width: 100%;
     }
 
     .colophon-inner {
@@ -140,11 +364,15 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        .colophon-item {
+        .colophon-item,
+        .colophon-ring-step,
+        .colophon-ring-name,
+        .colophon-ring-badge img {
             transition:
                 color 120ms ease-out,
                 border-color 120ms ease-out,
-                background-color 120ms ease-out;
+                background-color 120ms ease-out,
+                filter 180ms ease-out;
         }
     }
 </style>

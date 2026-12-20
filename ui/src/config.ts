@@ -24,6 +24,7 @@ export const links: Links = {
     { name: "posts", href: "/posts" },
     { name: "now", href: "/now" },
     { name: "chess", href: "/chess" },
+    { name: "links", href: "/links" },
     { name: "about", href: "/about" },
     { name: "guest", href: "/guest" },
   ],

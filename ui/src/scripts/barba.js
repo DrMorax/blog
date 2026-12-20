@@ -2,6 +2,7 @@ import barba from "./barba.mjs";
 import { initChessPage, initNowChess } from "./chess.js";
 import { initGuestbook } from "./guestbook.js";
 import { initLightbox } from "./lightbox.js";
+import { initLinksPage } from "./links.js";
 import { initNekowebOnly } from "./nekoweb.js";
 import { initNotFoundToy } from "./not-found-toy.js";
 import { initNowShelf } from "./now.js";
@@ -37,6 +38,7 @@ barba.hooks.afterEnter(({ next }) => {
     initPostSections(next.container),
     initReadingProgress(next.container),
     initLightbox(next.container),
+    initLinksPage(next.container),
     initPostViews(next.container),
     initNowShelf(next.container),
     initNowChess(next.container),

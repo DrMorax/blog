@@ -191,7 +191,7 @@ export function initNotFoundToy(container) {
     }
     ctx.globalAlpha = 1;
 
-    // Elemental shard (food) — crisp rotated diamond
+    // Elemental shard (food) - crisp rotated diamond
     if (food) {
       const fx = food.x * cell + cell / 2;
       const fy = food.y * cell + cell / 2;
@@ -206,7 +206,7 @@ export function initNotFoundToy(container) {
       ctx.restore();
     }
 
-    // Snake body — crisp sharp squares
+    // Snake body - crisp sharp squares
     snake.forEach((seg, idx) => {
       const pad = idx === 0 ? 1.5 : 2.5;
       const x = Math.round(seg.x * cell + pad);

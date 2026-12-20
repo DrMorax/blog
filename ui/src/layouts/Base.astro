@@ -4,6 +4,7 @@ import path from "node:path";
 import Navbar from "@/components/Navbar.astro";
 import Footer from "@/components/Footer.astro";
 import QuakeTerminal from "@/components/QuakeTerminal.astro";
+import { getRelMeLinks } from "@/data/links";
 
 import "@/styles/global.css";
 import "@/styles/themes.css";
@@ -43,6 +44,7 @@ const hasFallbackImage = fs.existsSync(
 );
 const activeImage = image || (hasFallbackImage ? defaultImage : undefined);
 const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
+const relMeLinks = getRelMeLinks();
 ---
 
 <!doctype html>
@@ -93,6 +95,7 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
         }
 
         <link rel="sitemap" href="/sitemap-index.xml" />
+        {relMeLinks.map((item) => <link rel="me" href={item.href} />)}
         {
             jsonLd && (
                 <script
@@ -147,10 +150,12 @@ const socialImageURL = activeImage ? new URL(activeImage, siteURL) : undefined;
     import { initSiteVisitor } from "@/scripts/visitors.js";
     import { initQuakeTerminal } from "@/scripts/quake-terminal.js";
     import { initAdminOnly } from "@/scripts/admin-link.js";
+    import { initFooterWebrings } from "@/scripts/links.js";
 
     initThemeEngine();
     initElementalCensus();
     initSiteVisitor();
     initQuakeTerminal();
     initAdminOnly();
+    initFooterWebrings();
 </script>

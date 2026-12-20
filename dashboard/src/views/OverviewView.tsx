@@ -42,8 +42,8 @@ export function OverviewView({
           </p>
           <h1 id="overview-heading">Site Overview &amp; Analytics</h1>
           <p>
-            Unique visitor telemetry, per-post traffic, Elemental Census distribution,
-            and guestbook moderation status for morax.dev.
+            Unique visitor telemetry, per-post traffic, Elemental Census
+            distribution, and guestbook moderation status for morax.dev.
           </p>
         </div>
         <div className="page-header-actions">
@@ -73,8 +73,8 @@ export function OverviewView({
             <span>
               Connected to public API routes (<code>/visitors</code>,{" "}
               <code>/census</code>, <code>/guestbook</code>). Add{" "}
-              <code>GET /admin/analytics</code> on <code>server/</code> to populate
-              per-post views and pending guestbook counts.
+              <code>GET /admin/analytics</code> on <code>server/</code> to
+              populate per-post views and pending guestbook counts.
             </span>
           </div>
         )}
@@ -115,7 +115,8 @@ export function OverviewView({
             <div className="stat-sub">
               {topElement
                 ? `Top: ${topElement.palette.toUpperCase()} (${Math.round(
-                    (topElement.count / Math.max(1, analytics.census.total)) * 100,
+                    (topElement.count / Math.max(1, analytics.census.total)) *
+                      100,
                   )}%)`
                 : "No votes recorded"}
             </div>
@@ -160,7 +161,9 @@ export function OverviewView({
                     </thead>
                     <tbody>
                       {analytics.postViews.map((row) => {
-                        const pct = Math.round((row.visitors / maxPostViews) * 100);
+                        const pct = Math.round(
+                          (row.visitors / maxPostViews) * 100,
+                        );
                         return (
                           <tr key={row.slug}>
                             <td>
@@ -194,9 +197,14 @@ export function OverviewView({
                             </td>
                             <td
                               className="num-col"
-                              style={{ color: "var(--muted-color)", fontSize: "0.76rem" }}
+                              style={{
+                                color: "var(--muted-color)",
+                                fontSize: "0.76rem",
+                              }}
                             >
-                              {row.lastVisit ? formatTimestamp(row.lastVisit) : "—"}
+                              {row.lastVisit
+                                ? formatTimestamp(row.lastVisit)
+                                : "-"}
                             </td>
                           </tr>
                         );
@@ -217,7 +225,9 @@ export function OverviewView({
             </div>
             <div className="panel-body">
               {analytics.census.entries.length === 0 ? (
-                <div className="empty-state">No elemental census votes yet.</div>
+                <div className="empty-state">
+                  No elemental census votes yet.
+                </div>
               ) : (
                 <>
                   <div
@@ -227,7 +237,8 @@ export function OverviewView({
                   >
                     {analytics.census.entries.map((entry) => {
                       const pct =
-                        (entry.count / Math.max(1, analytics.census.total)) * 100;
+                        (entry.count / Math.max(1, analytics.census.total)) *
+                        100;
                       return (
                         <div
                           key={entry.palette}
@@ -246,7 +257,8 @@ export function OverviewView({
                   <div className="census-list">
                     {analytics.census.entries.map((entry) => {
                       const pct =
-                        (entry.count / Math.max(1, analytics.census.total)) * 100;
+                        (entry.count / Math.max(1, analytics.census.total)) *
+                        100;
                       const swatch =
                         ELEMENT_SWATCH[entry.palette] ?? "var(--primary-color)";
                       return (

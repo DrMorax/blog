@@ -41,7 +41,8 @@ const nowJsonLd = {
         <header class="section-bar">
             <div class="section-bar-label">Now</div>
             <span class="section-bar-meta">
-                Updated <time datetime={nowMeta.updated}>{nowMeta.updated}</time>
+                Updated{" "}
+                <time datetime={nowMeta.updated}>{nowMeta.updated}</time>
             </span>
         </header>
 
@@ -78,17 +79,21 @@ const nowJsonLd = {
                     aria-label="Current Chess.com Rapid and Blitz ratings"
                 >
                     <div class="now-chess-head">
-                        <span class="now-chess-label">Chess.com // {CHESS_CONFIG.username}</span>
-                        <span class="now-chess-status" data-now-chess-status>Syncing…</span>
+                        <span class="now-chess-label">
+                            Chess.com // {CHESS_CONFIG.username}
+                        </span>
+                        <span class="now-chess-status" data-now-chess-status>
+                            Syncing…
+                        </span>
                     </div>
                     <dl class="now-chess-ratings">
                         <div>
                             <dt>Rapid</dt>
-                            <dd data-now-chess-rapid>—</dd>
+                            <dd data-now-chess-rapid>-</dd>
                         </div>
                         <div>
                             <dt>Blitz</dt>
-                            <dd data-now-chess-blitz>—</dd>
+                            <dd data-now-chess-blitz>-</dd>
                         </div>
                     </dl>
                     <a class="now-chess-link" href="/chess">
@@ -131,7 +136,8 @@ const nowJsonLd = {
                     <div>
                         <h2 id="shelf-heading">Shelf</h2>
                         <p class="shelf-subtitle">
-                            Anime, movies, music, and tech currently on my radar.
+                            Anime, movies, music, and tech currently on my
+                            radar.
                         </p>
                     </div>
                     <div
@@ -147,7 +153,9 @@ const nowJsonLd = {
                                     { active: cat.id === "all" },
                                 ]}
                                 data-shelf-filter={cat.id}
-                                aria-pressed={cat.id === "all" ? "true" : "false"}
+                                aria-pressed={
+                                    cat.id === "all" ? "true" : "false"
+                                }
                             >
                                 <span>{cat.label}</span>
                                 <span class="filter-count">
@@ -167,8 +175,12 @@ const nowJsonLd = {
                                 data-shelf-category={item.category}
                             >
                                 <div class="shelf-item-top">
-                                    <span class="shelf-badge">{item.category}</span>
-                                    <span class="shelf-state">{item.status}</span>
+                                    <span class="shelf-badge">
+                                        {item.category}
+                                    </span>
+                                    <span class="shelf-state">
+                                        {item.status}
+                                    </span>
                                 </div>
                                 <h3>{item.title}</h3>
                                 {(item.creator || item.rating) && (
@@ -182,12 +194,16 @@ const nowJsonLd = {
                                         )}
                                     </p>
                                 )}
-                                {item.note && <p class="shelf-note">{item.note}</p>}
+                                {item.note && (
+                                    <p class="shelf-note">{item.note}</p>
+                                )}
                                 {item.href && (
                                     <a
                                         class="shelf-link"
                                         href={item.href}
-                                        target={isExternal ? "_blank" : undefined}
+                                        target={
+                                            isExternal ? "_blank" : undefined
+                                        }
                                         rel={
                                             isExternal
                                                 ? "noopener noreferrer"

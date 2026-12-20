@@ -27,6 +27,9 @@ const ROUTES = {
   "/now": "/now",
   chess: "/chess",
   "/chess": "/chess",
+  links: "/links",
+  "/links": "/links",
+  webrings: "/links",
   about: "/about",
   "/about": "/about",
   guest: "/guest",
@@ -212,7 +215,7 @@ export function initQuakeTerminal() {
 
     if (!booted) {
       booted = true;
-      appendLine("morax-sh v1.0 — personal web terminal", "is-accent");
+      appendLine("morax-sh v1.0 - personal web terminal", "is-accent");
       appendLine(
         "Type 'help' for commands, 'neofetch' for system info, or Tab to autocomplete.",
         "is-muted",
@@ -325,7 +328,7 @@ export function initQuakeTerminal() {
       const analytics = data.analytics || {};
 
       const headerBits = [
-        `Chess.com — ${profile.username || CHESS_CONFIG.username}`,
+        `Chess.com - ${profile.username || CHESS_CONFIG.username}`,
         profile.league ? `[${profile.league}]` : "",
         data.stale ? "(cached)" : "",
       ].filter(Boolean);
@@ -344,7 +347,7 @@ export function initQuakeTerminal() {
         lines.push("  MODE      RATING   PEAK    RECORD (W-D-L)      WIN%");
         modes.forEach(([label, m]) => {
           const rating = String(m.rating).padStart(6, " ");
-          const peak = String(m.best_rating || "—").padStart(6, " ");
+          const peak = String(m.best_rating || "-").padStart(6, " ");
           const rec = `${m.win}-${m.draw}-${m.loss}`.padEnd(18, " ");
           const wr = `${m.win_rate}%`.padStart(5, " ");
           lines.push(`  ${label.padEnd(9, " ")} ${rating}   ${peak}  ${rec} ${wr}`);
@@ -399,7 +402,7 @@ export function initQuakeTerminal() {
           [
             "Navigation:",
             "  ls [posts]          list pages or blog posts",
-            "  cd <route>          jump to /, /posts, /now, /chess, /about, /guest",
+            "  cd <route>          jump to /, /posts, /now, /chess, /links, /about, /guest",
             "  open <slug>         open a blog post (partial match works)",
             "  cat <file|slug>     read about.txt, README.md, or post summary",
             "  random              teleport to a random post",
@@ -433,7 +436,7 @@ export function initQuakeTerminal() {
         } else {
           appendPre(
             [
-              "  posts/      now/        chess/      about/      guest/      404/",
+              "  posts/      now/        chess/      links/      about/      guest/      404/",
               "  about.txt   README.md",
             ].join("\n"),
           );
@@ -761,7 +764,7 @@ export function initQuakeTerminal() {
     } else if (cmd === "open") {
       candidates = posts.map((p) => p.slug);
     } else if (cmd === "cd") {
-      candidates = ["/", "posts", "now", "chess", "about", "guest", "404"];
+      candidates = ["/", "posts", "now", "chess", "links", "about", "guest", "404"];
     } else if (cmd === "cat") {
       candidates = ["about.txt", "README.md", ...posts.map((p) => p.slug)];
     }

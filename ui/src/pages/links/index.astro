@@ -1,0 +1,1749 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageSpread from "@/components/PageSpread.astro";
+import {
+    LINK_CATEGORIES,
+    NEIGHBOR_BUTTONS,
+    SITE_BUTTON,
+    SOCIAL_LINKS,
+    WEBRINGS,
+    countAllLinks,
+    countCategoryLinks,
+    getCategoryId,
+    getGroupId,
+    getSubcategoryId,
+    linksMeta,
+    type LinkItem,
+} from "@/data/links";
+
+const siteURL = Astro.site ?? new URL("https://morax.dev");
+const description = linksMeta.summary;
+const totalLinks = countAllLinks(LINK_CATEGORIES);
+const categoryCount = LINK_CATEGORIES.length;
+
+const categoriesWithMeta = LINK_CATEGORIES.map((category) => {
+    const id = getCategoryId(category);
+    const count = countCategoryLinks(category);
+    const subcategories = (category.subcategories ?? []).map((sub) => ({
+        ...sub,
+        resolvedId: getSubcategoryId(category, sub),
+        resolvedGroups: (sub.groups ?? []).map((group) => ({
+            ...group,
+            resolvedId: getGroupId(category, sub, group),
+        })),
+    }));
+    return {
+        ...category,
+        resolvedId: id,
+        count,
+        subcategories,
+    };
+});
+
+const buildSearchText = (item: LinkItem) =>
+    [
+        item.title,
+        item.note ?? "",
+        item.tag ?? "",
+        item.href,
+        ...(item.altLinks?.map((alt) => `${alt.label} ${alt.href}`) ?? []),
+    ]
+        .join(" ")
+        .toLowerCase();
+
+const linksJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Links | Morax",
+    url: new URL("/links/", siteURL).toString(),
+    description,
+    dateModified: linksMeta.updated,
+};
+---
+
+<Base title="Links | Morax" description={description} jsonLd={linksJsonLd}>
+    <div class="links-page" data-links-page>
+        <header class="section-bar">
+            <div class="section-bar-label">Links</div>
+            <span class="section-bar-meta">
+                {categoryCount}{" "}
+                {categoryCount === 1 ? "Category" : "Categories"} · {totalLinks}{" "}
+                {totalLinks === 1 ? "Link" : "Links"} · Updated{" "}
+                <time datetime={linksMeta.updated}>{linksMeta.updated}</time>
+            </span>
+        </header>
+
+        <PageSpread>
+            <div class="links-intro">
+                <h1>Links</h1>
+                <p class="links-deck">{linksMeta.summary}</p>
+
+                <section
+                    class="links-webrings"
+                    aria-labelledby="webrings-heading"
+                >
+                    <p id="webrings-heading" class="eyebrow">
+                        Webrings
+                    </p>
+                    {WEBRINGS.length > 0 ? (
+                        <>
+                            <ul class="webring-list" data-webring-strip>
+                                {WEBRINGS.map((ring) => (
+                                    <li
+                                        class="webring-card"
+                                        data-webring-item
+                                        data-webring-host={ring.hostOnly}
+                                        hidden={Boolean(ring.hostOnly)}
+                                    >
+                                        {ring.kind === "static" && (
+                                            <div class="webring-card-inner">
+                                                <div class="webring-meta">
+                                                    <a
+                                                        class="webring-name"
+                                                        href={ring.indexUrl}
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                        referrerpolicy="strict-origin-when-cross-origin"
+                                                        data-barba-prevent
+                                                    >
+                                                        {ring.name}
+                                                    </a>
+                                                    {ring.description && (
+                                                        <p class="webring-desc">
+                                                            {ring.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <nav
+                                                    class:list={[
+                                                        "webring-controls",
+                                                        {
+                                                            "has-badge":
+                                                                Boolean(
+                                                                    ring.badgeSrc,
+                                                                ),
+                                                        },
+                                                    ]}
+                                                    aria-label={`${ring.name} webring navigation`}
+                                                >
+                                                    <a
+                                                        class="webring-btn"
+                                                        href={ring.prevUrl}
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                        referrerpolicy="strict-origin-when-cross-origin"
+                                                        data-barba-prevent
+                                                        title={`Previous site in ${ring.name}`}
+                                                        aria-label={`Previous site in ${ring.name}`}
+                                                    >
+                                                        {ring.badgeSrc
+                                                            ? "←"
+                                                            : "← Prev"}
+                                                    </a>
+                                                    {ring.badgeSrc && (
+                                                        <a
+                                                            class="webring-badge-link"
+                                                            href={ring.indexUrl}
+                                                            target="_blank"
+                                                            rel="noopener"
+                                                            referrerpolicy="strict-origin-when-cross-origin"
+                                                            data-barba-prevent
+                                                            title={ring.name}
+                                                        >
+                                                            <img
+                                                                src={
+                                                                    ring.badgeSrc
+                                                                }
+                                                                alt={ring.name}
+                                                                width={
+                                                                    ring.badgeWidth ??
+                                                                    88
+                                                                }
+                                                                height={
+                                                                    ring.badgeHeight ??
+                                                                    31
+                                                                }
+                                                                loading="lazy"
+                                                                decoding="async"
+                                                            />
+                                                        </a>
+                                                    )}
+                                                    {ring.randomUrl && (
+                                                        <a
+                                                            class="webring-btn"
+                                                            href={
+                                                                ring.randomUrl
+                                                            }
+                                                            target="_blank"
+                                                            rel="noopener"
+                                                            referrerpolicy="strict-origin-when-cross-origin"
+                                                            data-barba-prevent
+                                                            title={`Random site in ${ring.name}`}
+                                                            aria-label={`Random site in ${ring.name}`}
+                                                        >
+                                                            ?
+                                                        </a>
+                                                    )}
+                                                    <a
+                                                        class="webring-btn"
+                                                        href={ring.nextUrl}
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                        referrerpolicy="strict-origin-when-cross-origin"
+                                                        data-barba-prevent
+                                                        title={`Next site in ${ring.name}`}
+                                                        aria-label={`Next site in ${ring.name}`}
+                                                    >
+                                                        {ring.badgeSrc
+                                                            ? "→"
+                                                            : "Next →"}
+                                                    </a>
+                                                </nav>
+                                            </div>
+                                        )}
+
+                                        {ring.kind === "script" &&
+                                            (ring.placement ?? "footer") ===
+                                                "links" && (
+                                                <div class="webring-widget-wrap">
+                                                    <div
+                                                        id={ring.containerId}
+                                                        class="webring-script-slot"
+                                                        data-webring-scripts={JSON.stringify(
+                                                            ring.scripts,
+                                                        )}
+                                                        data-webring-stylesheet={
+                                                            ring.stylesheet
+                                                        }
+                                                    ></div>
+                                                </div>
+                                            )}
+
+                                        {ring.kind === "script" &&
+                                            (ring.placement ?? "footer") ===
+                                                "footer" && (
+                                                <div class="webring-card-inner">
+                                                    <div class="webring-meta">
+                                                        {ring.indexUrl ? (
+                                                            <a
+                                                                class="webring-name"
+                                                                href={
+                                                                    ring.indexUrl
+                                                                }
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                            >
+                                                                {ring.name}
+                                                            </a>
+                                                        ) : (
+                                                            <span class="webring-name">
+                                                                {ring.name}
+                                                            </span>
+                                                        )}
+                                                        {ring.description && (
+                                                            <p class="webring-desc">
+                                                                {
+                                                                    ring.description
+                                                                }
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <span class="webring-note-tag">
+                                                        In footer ↓
+                                                    </span>
+                                                </div>
+                                            )}
+
+                                        {ring.kind === "iframe" &&
+                                            (ring.placement ?? "both") !==
+                                                "footer" && (
+                                                <div class="webring-widget-wrap">
+                                                    <div
+                                                        class="webring-iframe-slot"
+                                                        data-webring-iframe-slot
+                                                        data-iframe-src={
+                                                            ring.iframeSrc
+                                                        }
+                                                        data-iframe-title={
+                                                            ring.title ??
+                                                            `${ring.name} webring`
+                                                        }
+                                                        data-iframe-width={
+                                                            ring.width
+                                                        }
+                                                        data-iframe-height={
+                                                            ring.height
+                                                        }
+                                                    ></div>
+                                                </div>
+                                            )}
+
+                                        {ring.kind === "iframe" &&
+                                            ring.placement === "footer" && (
+                                                <div class="webring-card-inner">
+                                                    <div class="webring-meta">
+                                                        {ring.indexUrl ? (
+                                                            <a
+                                                                class="webring-name"
+                                                                href={
+                                                                    ring.indexUrl
+                                                                }
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                            >
+                                                                {ring.name}
+                                                            </a>
+                                                        ) : (
+                                                            <span class="webring-name">
+                                                                {ring.name}
+                                                            </span>
+                                                        )}
+                                                        {ring.description && (
+                                                            <p class="webring-desc">
+                                                                {
+                                                                    ring.description
+                                                                }
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <span class="webring-note-tag">
+                                                        In footer ↓
+                                                    </span>
+                                                </div>
+                                            )}
+                                    </li>
+                                ))}
+                            </ul>
+                            <p
+                                class="webring-empty"
+                                data-webring-fallback
+                                hidden
+                            >
+                                No webrings configured for this host yet.
+                            </p>
+                        </>
+                    ) : (
+                        <p class="webring-empty">
+                            Currently scouting webrings to join. Check back
+                            soon.
+                        </p>
+                    )}
+                </section>
+
+                {SOCIAL_LINKS.length > 0 && (
+                    <section
+                        class="links-socials"
+                        aria-labelledby="find-me-heading"
+                    >
+                        <p id="find-me-heading" class="eyebrow">
+                            Find me
+                        </p>
+                        <ul class="social-list">
+                            {SOCIAL_LINKS.map((item) => (
+                                <li>
+                                    <a
+                                        class="social-pill"
+                                        href={item.href}
+                                        target={
+                                            item.href.startsWith("mailto:")
+                                                ? undefined
+                                                : "_blank"
+                                        }
+                                        rel={
+                                            item.href.startsWith("mailto:")
+                                                ? item.relMe
+                                                    ? "me"
+                                                    : undefined
+                                                : item.relMe
+                                                  ? "me noopener noreferrer"
+                                                  : "noopener noreferrer"
+                                        }
+                                    >
+                                        <span class="social-label">
+                                            {item.label}
+                                        </span>
+                                        {item.handle && (
+                                            <span class="social-handle">
+                                                {item.handle}
+                                            </span>
+                                        )}
+                                        <span
+                                            class="social-arrow"
+                                            aria-hidden="true"
+                                        >
+                                            ↗
+                                        </span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+            </div>
+
+            <aside
+                slot="side"
+                class="links-badge-side"
+                aria-labelledby="link-back-heading"
+            >
+                <p id="link-back-heading" class="eyebrow">
+                    Link back
+                </p>
+                <div class="badge-panel">
+                    <div class="badge-preview-row">
+                        <a
+                            class="badge-frame"
+                            href={SITE_BUTTON.canonicalUrl}
+                            aria-label="Morax 88x31 site button"
+                        >
+                            <img
+                                class="pixel-button"
+                                src={SITE_BUTTON.src}
+                                alt={SITE_BUTTON.alt}
+                                width={SITE_BUTTON.width}
+                                height={SITE_BUTTON.height}
+                                decoding="async"
+                            />
+                        </a>
+                        <div class="badge-specs">
+                            <span class="badge-spec-title">88×31 GIF</span>
+                            <span class="badge-spec-note">
+                                Hotlink ok, or save locally
+                            </span>
+                        </div>
+                    </div>
+
+                    <pre class="badge-snippet"><code>{SITE_BUTTON.snippet}</code></pre>
+
+                    <div class="badge-actions">
+                        <button
+                            type="button"
+                            class="btn badge-copy-btn"
+                            data-copy-button-snippet
+                            data-snippet={SITE_BUTTON.snippet}
+                        >
+                            <span data-copy-label>Copy HTML</span>
+                        </button>
+                        <a
+                            class="btn btn-outline"
+                            href={SITE_BUTTON.src}
+                            download="morax-88x31.gif"
+                            data-barba-prevent
+                        >
+                            Download GIF
+                        </a>
+                    </div>
+                    <p
+                        class="links-sr-only"
+                        data-copy-status
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+                </div>
+            </aside>
+        </PageSpread>
+
+        {NEIGHBOR_BUTTONS.length > 0 && (
+            <section class="neighbors-band" aria-labelledby="neighbors-heading">
+                <div class="section-bar">
+                    <div id="neighbors-heading" class="section-bar-label">
+                        88×31 Wall
+                    </div>
+                    <span class="section-bar-meta">
+                        {NEIGHBOR_BUTTONS.length}{" "}
+                        {NEIGHBOR_BUTTONS.length === 1 ? "Button" : "Buttons"}
+                    </span>
+                </div>
+                <ul class="button-wall">
+                    {NEIGHBOR_BUTTONS.map((neighbor) => (
+                        <li>
+                            <a
+                                class="wall-button-link"
+                                href={neighbor.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={
+                                    neighbor.note
+                                        ? `${neighbor.name} - ${neighbor.note}`
+                                        : neighbor.name
+                                }
+                            >
+                                <img
+                                    class="pixel-button"
+                                    src={neighbor.buttonSrc}
+                                    alt={neighbor.name}
+                                    width="88"
+                                    height="31"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        )}
+
+        <section
+            class="links-directory"
+            data-links-directory
+            aria-labelledby="directory-heading"
+        >
+            <div class="section-bar">
+                <div id="directory-heading" class="section-bar-label">
+                    Directory
+                </div>
+                <p
+                    class="directory-status"
+                    data-links-status
+                    role="status"
+                    aria-live="polite"
+                >
+                    Showing {totalLinks} {totalLinks === 1 ? "link" : "links"}{" "}
+                    across {categoryCount}{" "}
+                    {categoryCount === 1 ? "category" : "categories"}
+                </p>
+            </div>
+
+            {linksMeta.credit && (
+                <p class="directory-credit">
+                    <span class="directory-credit-mark" aria-hidden="true">
+                        //
+                    </span>
+                    <span>{linksMeta.credit}</span>
+                </p>
+            )}
+
+            <div class="links-controls">
+                <div
+                    class="links-filters"
+                    role="group"
+                    aria-label="Filter directory by category"
+                >
+                    <button
+                        type="button"
+                        class="links-filter active"
+                        data-links-filter="all"
+                        aria-pressed="true"
+                    >
+                        <span>All</span>
+                        <span class="filter-count">[{totalLinks}]</span>
+                    </button>
+                    {categoriesWithMeta.map((cat) => (
+                        <button
+                            type="button"
+                            class="links-filter"
+                            data-links-filter={cat.resolvedId}
+                            aria-pressed="false"
+                        >
+                            <span>{cat.title}</span>
+                            <span class="filter-count">[{cat.count}]</span>
+                        </button>
+                    ))}
+                </div>
+
+                <div class="links-search-wrap">
+                    <label class="links-sr-only" for="links-search">
+                        Filter links by keyword
+                    </label>
+                    <input
+                        id="links-search"
+                        class="links-search"
+                        type="search"
+                        placeholder="Search links, notes, tags…"
+                        autocomplete="off"
+                        spellcheck="false"
+                        data-links-search
+                    />
+                </div>
+            </div>
+
+            <div class="links-layout">
+                <div class="links-categories">
+                    {categoriesWithMeta.map((cat) => {
+                        const directCols =
+                            cat.columns ??
+                            ((cat.links?.length ?? 0) >= 6 ? 2 : 1);
+                        return (
+                            <section
+                                class="link-category"
+                                id={cat.resolvedId}
+                                data-link-category={cat.resolvedId}
+                                data-category-title={cat.title}
+                            >
+                                <header class="category-head">
+                                    <h2>
+                                        <a
+                                            class="cat-anchor"
+                                            href={`#${cat.resolvedId}`}
+                                        >
+                                            <span
+                                                class="cat-hash"
+                                                aria-hidden="true"
+                                            >
+                                                #
+                                            </span>
+                                            {cat.title}
+                                        </a>
+                                    </h2>
+                                    <span class="cat-count" data-category-count>
+                                        [{cat.count}]
+                                    </span>
+                                </header>
+                                {cat.description && (
+                                    <p class="cat-desc">{cat.description}</p>
+                                )}
+
+                                {cat.links && cat.links.length > 0 && (
+                                    <ul
+                                        class="link-list"
+                                        data-direct-links
+                                        data-cols={directCols}
+                                    >
+                                        {cat.links.map((item) => (
+                                            <li
+                                                class="link-item"
+                                                data-link-item
+                                                data-search-text={buildSearchText(
+                                                    item,
+                                                )}
+                                            >
+                                                <div class="link-row">
+                                                    <a
+                                                        class="link-title"
+                                                        href={item.href}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        {item.title}
+                                                        <span
+                                                            class="link-ext"
+                                                            aria-hidden="true"
+                                                        >
+                                                            ↗
+                                                        </span>
+                                                    </a>
+                                                    {item.altLinks &&
+                                                        item.altLinks.length >
+                                                            0 && (
+                                                            <span class="link-alts">
+                                                                {item.altLinks.map(
+                                                                    (
+                                                                        alt,
+                                                                        i,
+                                                                    ) => (
+                                                                        <>
+                                                                            {i >
+                                                                                0 &&
+                                                                                ", "}
+                                                                            <a
+                                                                                href={
+                                                                                    alt.href
+                                                                                }
+                                                                                target="_blank"
+                                                                                rel="noopener noreferrer"
+                                                                            >
+                                                                                {
+                                                                                    alt.label
+                                                                                }
+                                                                            </a>
+                                                                        </>
+                                                                    ),
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                    {item.tag && (
+                                                        <span class="link-tag">
+                                                            {item.tag}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                {item.note && (
+                                                    <p class="link-note">
+                                                        {item.note}
+                                                    </p>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+
+                                {cat.subcategories.map((sub) => {
+                                    const subLinks = sub.links ?? [];
+                                    const subCols =
+                                        sub.columns ??
+                                        (subLinks.length >= 6 ? 2 : 1);
+                                    return (
+                                        <div
+                                            class="link-subcategory"
+                                            id={sub.resolvedId}
+                                            data-link-subcategory={
+                                                sub.resolvedId
+                                            }
+                                            data-subcategory-title={sub.title}
+                                        >
+                                            <h3 class="subcategory-head">
+                                                <a
+                                                    class="cat-anchor"
+                                                    href={`#${sub.resolvedId}`}
+                                                >
+                                                    {sub.title}
+                                                </a>
+                                            </h3>
+                                            {sub.description && (
+                                                <p class="subcat-desc">
+                                                    {sub.description}
+                                                </p>
+                                            )}
+                                            {subLinks.length > 0 && (
+                                                <ul
+                                                    class="link-list"
+                                                    data-sub-direct-links
+                                                    data-cols={subCols}
+                                                >
+                                                    {subLinks.map((item) => (
+                                                        <li
+                                                            class="link-item"
+                                                            data-link-item
+                                                            data-search-text={buildSearchText(
+                                                                item,
+                                                            )}
+                                                        >
+                                                            <div class="link-row">
+                                                                <a
+                                                                    class="link-title"
+                                                                    href={
+                                                                        item.href
+                                                                    }
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                >
+                                                                    {item.title}
+                                                                    <span
+                                                                        class="link-ext"
+                                                                        aria-hidden="true"
+                                                                    >
+                                                                        ↗
+                                                                    </span>
+                                                                </a>
+                                                                {item.altLinks &&
+                                                                    item
+                                                                        .altLinks
+                                                                        .length >
+                                                                        0 && (
+                                                                        <span class="link-alts">
+                                                                            {item.altLinks.map(
+                                                                                (
+                                                                                    alt,
+                                                                                    i,
+                                                                                ) => (
+                                                                                    <>
+                                                                                        {i >
+                                                                                            0 &&
+                                                                                            ", "}
+                                                                                        <a
+                                                                                            href={
+                                                                                                alt.href
+                                                                                            }
+                                                                                            target="_blank"
+                                                                                            rel="noopener noreferrer"
+                                                                                        >
+                                                                                            {
+                                                                                                alt.label
+                                                                                            }
+                                                                                        </a>
+                                                                                    </>
+                                                                                ),
+                                                                            )}
+                                                                        </span>
+                                                                    )}
+                                                                {item.tag && (
+                                                                    <span class="link-tag">
+                                                                        {
+                                                                            item.tag
+                                                                        }
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            {item.note && (
+                                                                <p class="link-note">
+                                                                    {item.note}
+                                                                </p>
+                                                            )}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                            {sub.resolvedGroups.map((group) => {
+                                                const groupCols =
+                                                    group.columns ??
+                                                    (group.links.length >= 6
+                                                        ? 2
+                                                        : 1);
+                                                return (
+                                                    <div
+                                                        class="link-group"
+                                                        id={group.resolvedId}
+                                                        data-link-group={
+                                                            group.resolvedId
+                                                        }
+                                                        data-group-title={
+                                                            group.title
+                                                        }
+                                                    >
+                                                        <h4 class="group-head">
+                                                            <a
+                                                                class="cat-anchor"
+                                                                href={`#${group.resolvedId}`}
+                                                            >
+                                                                <span
+                                                                    class="group-slash"
+                                                                    aria-hidden="true"
+                                                                >
+                                                                    //
+                                                                </span>{" "}
+                                                                {group.title}
+                                                            </a>
+                                                        </h4>
+                                                        {group.description && (
+                                                            <p class="subcat-desc">
+                                                                {
+                                                                    group.description
+                                                                }
+                                                            </p>
+                                                        )}
+                                                        <ul
+                                                            class="link-list"
+                                                            data-cols={
+                                                                groupCols
+                                                            }
+                                                        >
+                                                            {group.links.map(
+                                                                (item) => (
+                                                                    <li
+                                                                        class="link-item"
+                                                                        data-link-item
+                                                                        data-search-text={buildSearchText(
+                                                                            item,
+                                                                        )}
+                                                                    >
+                                                                        <div class="link-row">
+                                                                            <a
+                                                                                class="link-title"
+                                                                                href={
+                                                                                    item.href
+                                                                                }
+                                                                                target="_blank"
+                                                                                rel="noopener noreferrer"
+                                                                            >
+                                                                                {
+                                                                                    item.title
+                                                                                }
+                                                                                <span
+                                                                                    class="link-ext"
+                                                                                    aria-hidden="true"
+                                                                                >
+                                                                                    ↗
+                                                                                </span>
+                                                                            </a>
+                                                                            {item.altLinks &&
+                                                                                item
+                                                                                    .altLinks
+                                                                                    .length >
+                                                                                    0 && (
+                                                                                    <span class="link-alts">
+                                                                                        {item.altLinks.map(
+                                                                                            (
+                                                                                                alt,
+                                                                                                i,
+                                                                                            ) => (
+                                                                                                <>
+                                                                                                    {i >
+                                                                                                        0 &&
+                                                                                                        ", "}
+                                                                                                    <a
+                                                                                                        href={
+                                                                                                            alt.href
+                                                                                                        }
+                                                                                                        target="_blank"
+                                                                                                        rel="noopener noreferrer"
+                                                                                                    >
+                                                                                                        {
+                                                                                                            alt.label
+                                                                                                        }
+                                                                                                    </a>
+                                                                                                </>
+                                                                                            ),
+                                                                                        )}
+                                                                                    </span>
+                                                                                )}
+                                                                            {item.tag && (
+                                                                                <span class="link-tag">
+                                                                                    {
+                                                                                        item.tag
+                                                                                    }
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                        {item.note && (
+                                                                            <p class="link-note">
+                                                                                {
+                                                                                    item.note
+                                                                                }
+                                                                            </p>
+                                                                        )}
+                                                                    </li>
+                                                                ),
+                                                            )}
+                                                        </ul>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    );
+                                })}
+                            </section>
+                        );
+                    })}
+
+                    <div class="links-empty" data-links-empty hidden>
+                        <p>No links match your current filter.</p>
+                        <button
+                            type="button"
+                            class="btn btn-outline"
+                            data-links-reset
+                        >
+                            Reset filters
+                        </button>
+                    </div>
+                </div>
+
+                {categoriesWithMeta.length > 0 && (
+                    <aside
+                        class="links-toc-rail"
+                        aria-label="Directory contents"
+                    >
+                        <nav class="links-toc" aria-label="Category jump links">
+                            <p class="post-sections-label">Contents</p>
+                            <ul>
+                                {categoriesWithMeta.map((cat) => (
+                                    <>
+                                        <li
+                                            data-depth="2"
+                                            data-toc-category={cat.resolvedId}
+                                        >
+                                            <a href={`#${cat.resolvedId}`}>
+                                                {cat.title}
+                                            </a>
+                                        </li>
+                                        {cat.subcategories.map((sub) => (
+                                            <li
+                                                data-depth="3"
+                                                data-toc-category={
+                                                    cat.resolvedId
+                                                }
+                                                data-toc-subcategory={
+                                                    sub.resolvedId
+                                                }
+                                            >
+                                                <a href={`#${sub.resolvedId}`}>
+                                                    {sub.title}
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </>
+                                ))}
+                            </ul>
+                        </nav>
+                    </aside>
+                )}
+            </div>
+        </section>
+    </div>
+
+    <style is:inline>
+        .links-page {
+            display: flex;
+            flex-direction: column;
+            flex: 1 0 auto;
+        }
+
+        .links-sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .links-deck {
+            margin: 0.4rem 0 0;
+            max-width: 56ch;
+            color: color-mix(in srgb, var(--color) 78%, var(--muted-color));
+        }
+
+        /* Webrings block */
+        .links-webrings {
+            margin-top: 1.6rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .webring-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .webring-list[hidden],
+        .webring-card[hidden] {
+            display: none;
+        }
+
+        .webring-card {
+            border: 1px solid var(--border-color);
+            border-inline-start: 2px solid var(--primary-color);
+            background: var(--card-background-color);
+            padding: 0.8rem 0.95rem;
+        }
+
+        .webring-card-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem 1rem;
+        }
+
+        .webring-meta {
+            min-width: 0;
+        }
+
+        .webring-name {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color);
+            text-decoration: none;
+        }
+
+        a.webring-name:is(:hover, :focus-visible) {
+            color: var(--primary-color);
+        }
+
+        .webring-desc {
+            margin: 0.2rem 0 0;
+            font-size: 0.86rem;
+            line-height: 1.45;
+            color: var(--muted-color);
+        }
+
+        .webring-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .webring-controls.has-badge {
+            align-items: stretch;
+            gap: 0;
+            border: 1px solid var(--border-strong);
+            background: var(--background-color);
+        }
+
+        .webring-controls.has-badge .webring-btn {
+            border: 0;
+            padding: 0.25rem 0.55rem;
+            font-size: 0.82rem;
+        }
+
+        .webring-badge-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px;
+            border-inline: 1px solid var(--border-color);
+            background: var(--background-color);
+        }
+
+        .webring-badge-link img {
+            display: block;
+        }
+
+        .webring-badge-link:is(:hover, :focus-visible) img {
+            filter: brightness(1.18) drop-shadow(0 1px 5px #ffe779);
+        }
+
+        .webring-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.28rem 0.6rem;
+            border: 1px solid var(--border-strong);
+            background: var(--background-color);
+            color: var(--color);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        .webring-btn:is(:hover, :focus-visible) {
+            border-color: var(--primary-color);
+            background: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .webring-note-tag {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+            padding: 0.2rem 0.5rem;
+            border: 1px solid var(--border-color);
+            background: var(--surface-subtle);
+        }
+
+        .webring-iframe-slot iframe {
+            display: block;
+            max-width: 100%;
+            border: 0;
+        }
+
+        .webring-empty[hidden] {
+            display: none;
+        }
+
+        .webring-empty {
+            margin: 0;
+            padding: 0.75rem 0.9rem;
+            border: 1px dashed var(--border-strong);
+            background: var(--surface-subtle);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--muted-color);
+        }
+
+        /* Find me / socials */
+        .links-socials {
+            margin-top: 1.45rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--rule-color);
+        }
+
+        .social-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .social-pill {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.45rem;
+            padding: 0.42rem 0.72rem;
+            border: 1px solid var(--border-color);
+            background: var(--card-background-color);
+            color: var(--color);
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            text-decoration: none;
+        }
+
+        .social-label {
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .social-handle {
+            color: var(--muted-color);
+        }
+
+        .social-arrow {
+            color: var(--primary-color);
+            font-size: 0.72rem;
+        }
+
+        .social-pill:is(:hover, :focus-visible) {
+            border-color: var(--primary-color);
+            background: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .social-pill:is(:hover, :focus-visible) .social-handle {
+            color: var(--primary-color);
+        }
+
+        /* Link back / 88x31 badge panel */
+        .badge-panel {
+            border: 1px solid var(--border-color);
+            border-top: 2px solid var(--primary-color);
+            background: var(--card-background-color);
+            padding: 1rem;
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .badge-preview-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .badge-frame {
+            display: inline-flex;
+            padding: 0.35rem;
+            border: 1px solid var(--border-strong);
+            background: var(--background-color);
+            flex-shrink: 0;
+        }
+
+        .pixel-button {
+            display: block;
+            width: 88px;
+            height: 31px;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .badge-specs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+            font-family: var(--font-mono);
+        }
+
+        .badge-spec-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--color);
+        }
+
+        .badge-spec-note {
+            font-size: 0.74rem;
+            color: var(--muted-color);
+        }
+
+        .badge-snippet {
+            margin: 0;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid var(--border-color);
+            background: var(--surface-subtle);
+            color: var(--color);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .badge-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .badge-actions .btn {
+            padding: 0.5rem 0.85rem;
+            font-size: 0.74rem;
+        }
+
+        .badge-copy-btn.is-copied {
+            border-color: var(--primary-color);
+            background: var(--secondary-background-color);
+            color: var(--primary-color);
+        }
+
+        /* 88x31 neighbor wall */
+        .neighbors-band {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .button-wall {
+            list-style: none;
+            margin: 0;
+            padding: 1.25rem 0 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .wall-button-link {
+            display: inline-flex;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+            background: var(--card-background-color);
+        }
+
+        .wall-button-link:is(:hover, :focus-visible) {
+            border-color: var(--primary-color);
+        }
+
+        /* Directory section */
+        .links-directory {
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex: 1 0 auto;
+        }
+
+        .directory-status {
+            margin: 0;
+            font-size: 0.74rem;
+            color: var(--muted-color);
+        }
+
+        .directory-credit {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin: 0;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--rule-color);
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            line-height: 1.5;
+            color: var(--muted-color);
+        }
+
+        .directory-credit-mark {
+            color: var(--primary-color);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .links-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem 1.25rem;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .links-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .links-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 0.75rem;
+            border: 1px solid var(--border-strong);
+            border-radius: 0;
+            background: transparent;
+            color: var(--color);
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .links-filter:is(:hover, :focus-visible) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background-color: var(--accent-color);
+            outline: none;
+        }
+
+        .links-filter.active {
+            background: var(--secondary-background-color);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .links-filter .filter-count {
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .links-search-wrap {
+            flex: 0 1 18rem;
+            min-width: min(14rem, 100%);
+        }
+
+        .links-search {
+            width: 100%;
+            padding: 0.48rem 0.75rem;
+            border: 1px solid var(--border-strong);
+            border-radius: 0;
+            background: var(--card-background-color);
+            color: var(--color);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+
+        .links-search::placeholder {
+            color: var(--muted-color);
+        }
+
+        .links-search:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: inset 0 0 0 1px var(--primary-color);
+        }
+
+        /* Directory layout + sticky TOC rail */
+        .links-layout {
+            display: block;
+            flex: 1 0 auto;
+        }
+
+        .links-categories {
+            padding: clamp(1.4rem, 3vw, 2.2rem) 0 clamp(2.5rem, 5vw, 3.5rem);
+        }
+
+        .link-category {
+            scroll-margin-top: calc(var(--nav-height) + 1.25rem);
+        }
+
+        .link-category[hidden],
+        .link-subcategory[hidden],
+        .link-group[hidden],
+        .link-list[hidden],
+        .link-item[hidden],
+        .links-empty[hidden] {
+            display: none;
+        }
+
+        .link-category:not([hidden]) ~ .link-category:not([hidden]) {
+            margin-top: 2.25rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .category-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid var(--rule-color);
+        }
+
+        .category-head h2 {
+            margin: 0;
+            font-size: clamp(1.3rem, 2.3vw, 1.65rem);
+        }
+
+        .cat-anchor {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .cat-anchor:is(:hover, :focus-visible) {
+            color: var(--primary-color);
+        }
+
+        .cat-hash {
+            font-family: var(--font-mono);
+            font-weight: 500;
+            color: var(--primary-color);
+            opacity: 0.7;
+            margin-inline-end: 0.35rem;
+        }
+
+        .cat-count {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--muted-color);
+        }
+
+        .cat-desc,
+        .subcat-desc {
+            margin: 0.6rem 0 0;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: var(--muted-color);
+            max-width: 62ch;
+        }
+
+        .link-subcategory {
+            margin-top: 1.5rem;
+            scroll-margin-top: calc(var(--nav-height) + 1.25rem);
+        }
+
+        .subcategory-head {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-color);
+        }
+
+        .link-group {
+            margin-top: 1.05rem;
+            scroll-margin-top: calc(var(--nav-height) + 1.25rem);
+        }
+
+        .group-head {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+        }
+
+        .group-slash {
+            color: var(--primary-color);
+            opacity: 0.7;
+        }
+
+        /* Compact, dense, scannable link lists (scales cleanly to hundreds of entries) */
+        .link-list {
+            list-style: none;
+            margin: 0.75rem 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.28rem 1.6rem;
+        }
+
+        .link-list[data-cols="2"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .link-list[data-cols="3"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .link-item {
+            position: relative;
+            padding: 0.34rem 0 0.38rem 0.85rem;
+            border-bottom: 1px solid var(--rule-color);
+            min-width: 0;
+        }
+
+        .link-item::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: 0;
+            top: 0.78rem;
+            width: 0.3rem;
+            height: 0.3rem;
+            background-color: var(--primary-color);
+            opacity: 0.75;
+        }
+
+        .link-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.25rem 0.5rem;
+            line-height: 1.4;
+        }
+
+        .link-title {
+            color: var(--color);
+            font-weight: 600;
+            font-size: 0.96rem;
+            text-decoration: none;
+            text-underline-offset: 0.2em;
+        }
+
+        .link-ext {
+            display: inline-block;
+            margin-inline-start: 0.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--muted-color);
+        }
+
+        .link-title:is(:hover, :focus-visible) {
+            color: var(--primary-color);
+            text-decoration: underline;
+            text-decoration-color: var(--primary-color);
+        }
+
+        .link-title:is(:hover, :focus-visible) .link-ext {
+            color: var(--primary-color);
+        }
+
+        .link-alts {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--muted-color);
+        }
+
+        .link-alts::before {
+            content: "(";
+        }
+
+        .link-alts::after {
+            content: ")";
+        }
+
+        .link-alts a {
+            color: var(--muted-color);
+            text-underline-offset: 0.2em;
+        }
+
+        .link-alts a:is(:hover, :focus-visible) {
+            color: var(--primary-color);
+        }
+
+        .link-tag {
+            padding: 0.08rem 0.36rem;
+            border: 1px solid var(--border-color);
+            background: var(--surface-subtle);
+            color: var(--muted-color);
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            line-height: 1.25;
+        }
+
+        .link-note {
+            margin: 0.22rem 0 0;
+            font-size: 0.85rem;
+            line-height: 1.48;
+            color: color-mix(in srgb, var(--color) 66%, var(--muted-color));
+        }
+
+        .links-empty {
+            padding: 2rem 1.25rem;
+            border: 1px dashed var(--border-strong);
+            background: var(--surface-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .links-empty p {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            color: var(--muted-color);
+        }
+
+        /* Sticky TOC rail (mirrors article.css .post-sections) */
+        .links-toc-rail {
+            display: none;
+        }
+
+        .links-toc ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            line-height: 1.45;
+            border-inline-start: 1px solid var(--border-color);
+        }
+
+        .links-toc li {
+            position: relative;
+            padding-inline-start: 1rem;
+        }
+
+        .links-toc li[hidden] {
+            display: none;
+        }
+
+        .links-toc li[data-depth="3"] {
+            padding-inline-start: 1.65rem;
+            font-size: 0.86em;
+        }
+
+        .links-toc li:not([hidden]) ~ li:not([hidden]) {
+            margin-top: 0.42rem;
+        }
+
+        .links-toc a {
+            display: block;
+            color: var(--muted-color);
+            font-size: 0.86rem;
+            text-decoration: none;
+        }
+
+        .links-toc a:is(:hover, :focus-visible) {
+            color: var(--primary-color);
+        }
+
+        @media (min-width: 62rem) {
+            .links-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(13.5rem, 16rem);
+                align-items: stretch;
+            }
+
+            .links-categories {
+                padding-inline-end: clamp(1.75rem, 3.5vw, 3rem);
+            }
+
+            .links-toc-rail {
+                display: block;
+                border-inline-start: 1px solid var(--border-color);
+            }
+
+            .links-toc {
+                position: sticky;
+                top: var(--nav-height);
+                max-height: calc(100dvh - var(--nav-height));
+                overflow-y: auto;
+                padding: 1.75rem 0 2rem clamp(1.25rem, 2.2vw, 2rem);
+            }
+        }
+
+        @media (max-width: 52rem) {
+            .link-list[data-cols="3"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 40rem) {
+            .link-list[data-cols="2"],
+            .link-list[data-cols="3"] {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .links-search-wrap {
+                flex: 1 1 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .webring-btn,
+            .webring-badge-link img,
+            .social-pill,
+            .wall-button-link,
+            .links-filter,
+            .link-title,
+            .links-toc a {
+                transition:
+                    color 120ms ease-out,
+                    border-color 120ms ease-out,
+                    background-color 120ms ease-out,
+                    filter 180ms ease-out;
+            }
+        }
+    </style>
+</Base>
