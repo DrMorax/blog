@@ -1338,6 +1338,7 @@ export const LINK_CATEGORIES: LinkCategory[] = [
         title: "Static site generators",
         columns: 2,
         links: [
+          { title: "Astro", href: "https://astro.build/" },
           { title: "Jekyll", href: "https://jekyllrb.com/" },
           { title: "Hugo", href: "https://gohugo.io/" },
           { title: "Eleventy", href: "https://www.11ty.dev/" },
