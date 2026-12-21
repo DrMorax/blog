@@ -1093,6 +1093,9 @@ export function initChessPage(container) {
 
     if (!currentData) {
       setViewState("loading");
+      if (syncMetaEl) {
+        syncMetaEl.textContent = "Connecting to Chess.com…";
+      }
     }
     if (refreshBtn) {
       refreshBtn.disabled = true;

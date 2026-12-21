@@ -35,18 +35,9 @@ const chessJsonLd = {
             </div>
         </header>
 
-        <div class="chess-loading" data-chess-loading aria-busy="true">
-            <div class="chess-skel-hero">
-                <div class="chess-skel-block is-tall"></div>
-                <div class="chess-skel-block is-tall"></div>
-            </div>
-            <div class="chess-skel-grid">
-                <div class="chess-skel-block"></div>
-                <div class="chess-skel-block"></div>
-                <div class="chess-skel-block"></div>
-                <div class="chess-skel-block"></div>
-            </div>
-        </div>
+        <p class="chess-loading" data-chess-loading aria-busy="true">
+            Loading stats…
+        </p>
 
         <section class="chess-error" data-chess-error hidden>
             <p class="eyebrow">Telemetry Offline</p>
@@ -251,11 +242,13 @@ const chessJsonLd = {
             line-height: 1.2;
         }
 
-        /* Loading skeleton */
+        /* Loading state */
         .chess-loading {
-            padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
-            display: grid;
-            gap: 1.25rem;
+            margin: 0;
+            padding-block: clamp(1.75rem, 3.8vw, 2.85rem);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--muted-color);
         }
 
         .chess-loading[hidden],
@@ -263,34 +256,6 @@ const chessJsonLd = {
         .chess-content[hidden],
         .chess-band[hidden] {
             display: none;
-        }
-
-        .chess-skel-hero {
-            display: grid;
-            grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-            gap: 1.25rem;
-        }
-
-        .chess-skel-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-            gap: 1rem;
-        }
-
-        .chess-skel-block {
-            min-height: 9.5rem;
-            border: 1px solid var(--border-color);
-            background: linear-gradient(
-                90deg,
-                var(--card-background-color) 0%,
-                var(--surface-subtle) 50%,
-                var(--card-background-color) 100%
-            );
-            background-size: 200% 100%;
-        }
-
-        .chess-skel-block.is-tall {
-            min-height: 13rem;
         }
 
         /* Error panel */
@@ -1250,19 +1215,6 @@ const chessJsonLd = {
         }
 
         @media (prefers-reduced-motion: no-preference) {
-            @keyframes chess-skel-shimmer {
-                0% {
-                    background-position: 200% 0;
-                }
-                100% {
-                    background-position: -200% 0;
-                }
-            }
-
-            .chess-skel-block {
-                animation: chess-skel-shimmer 1.6s ease-in-out infinite;
-            }
-
             .chess-avatar img,
             .chess-mode-card,
             .chess-tab-btn,
@@ -1281,7 +1233,6 @@ const chessJsonLd = {
         }
 
         @media (max-width: 56rem) {
-            .chess-skel-hero,
             .chess-analytics-split,
             .chess-patterns-split {
                 grid-template-columns: minmax(0, 1fr);
