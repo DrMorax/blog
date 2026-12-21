@@ -21,11 +21,11 @@ export type GuestbookMessage = {
 
 export const links: Links = {
   nav: [
+    { name: "about", href: "/about" },
     { name: "posts", href: "/posts" },
     { name: "now", href: "/now" },
-    { name: "chess", href: "/chess" },
     { name: "links", href: "/links" },
-    { name: "about", href: "/about" },
+    { name: "chess", href: "/chess" },
     { name: "guest", href: "/guest" },
   ],
 };
