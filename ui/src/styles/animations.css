@@ -7,8 +7,11 @@
     }
 
     #root[data-barba="container"] {
-        animation: page-arrive 180ms ease-out;
         transition: opacity 100ms ease-out;
+    }
+
+    #root[data-arriving] {
+        animation: page-arrive 180ms ease-out;
     }
 
     #root[data-leaving] {

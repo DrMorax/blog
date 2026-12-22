@@ -4,8 +4,8 @@ import Menu from "./reusable/Menu.astro";
 ---
 
 <div class="mobile-menu-host">
-    <Menu>
-        <fragment slot="content">
+    <Menu label="Open navigation menu">
+        <Fragment slot="content">
             <div class="menu card">
                 <div class="mobile-menu-head">Navigation</div>
                 {
@@ -28,15 +28,15 @@ import Menu from "./reusable/Menu.astro";
                     <span aria-hidden="true" style="margin-inline-start: auto; color: var(--primary-color);">↗</span>
                 </a>
             </div>
-        </fragment>
+        </Fragment>
 
-        <fragment slot="toggle">
+        <Fragment slot="toggle">
             <span class="hamburger" aria-hidden="true">
                 <span class="menu-rectangle"></span>
                 <span class="menu-rectangle"></span>
                 <span class="menu-rectangle"></span>
             </span>
-        </fragment>
+        </Fragment>
     </Menu>
 </div>
 

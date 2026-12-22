@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { getResponsiveImage } from "@/utils/responsive-image.mjs";
 
 type BlogEntry = CollectionEntry<"blog">;
 
@@ -22,16 +23,24 @@ const normalizeDate = (raw: string) => {
 
 let publishedPosts = posts.filter((p) => p.data.draft !== true);
 
-const processedPosts = publishedPosts.map((post) => {
-    const len = (post.body ?? "").trim().split(/\s+/).filter(Boolean).length;
-    const time = Math.max(1, Math.floor(len / 130));
-    return {
-        ...post,
-        normalizedDate: normalizeDate(post.data.date),
-        wordCount: len,
-        readingTime: time,
-    };
-});
+const processedPosts = await Promise.all(
+    publishedPosts.map(async (post) => {
+        const len = (post.body ?? "").trim().split(/\s+/).filter(Boolean).length;
+        const time = Math.max(1, Math.floor(len / 130));
+        const cover = await getResponsiveImage(`/blog/${post.id}/cover.jpg`, {
+            widths: [420, 680, 960],
+        });
+        return {
+            ...post,
+            normalizedDate: normalizeDate(post.data.date),
+            wordCount: len,
+            readingTime: time,
+            cover,
+        };
+    }),
+);
+const coverSizes =
+    "(max-width: 56rem) calc(100vw - 2rem), (max-width: 74rem) 37vw, 416px";
 ---
 
 <section class="feed-section" aria-label={heading}>
@@ -110,12 +119,39 @@ const processedPosts = publishedPosts.map((post) => {
                     aria-hidden="true"
                 >
                     <div class="cover">
-                        <img
-                            src={`/blog/${post.id}/cover.jpg`}
-                            alt={`Cover image for ${post.data.title}`}
-                            loading={index === 0 ? "eager" : "lazy"}
-                            decoding="async"
-                        />
+                        {post.cover ? (
+                            <picture>
+                                <source
+                                    type="image/avif"
+                                    srcset={post.cover.avifSrcSet}
+                                    sizes={coverSizes}
+                                />
+                                <source
+                                    type="image/webp"
+                                    srcset={post.cover.webpSrcSet}
+                                    sizes={coverSizes}
+                                />
+                                <img
+                                    src={post.cover.fallbackSrc}
+                                    alt={`Cover image for ${post.data.title}`}
+                                    width={post.cover.width}
+                                    height={post.cover.height}
+                                    loading={index === 0 ? "eager" : "lazy"}
+                                    decoding="async"
+                                    fetchpriority={index === 0 ? "high" : undefined}
+                                />
+                            </picture>
+                        ) : (
+                            <img
+                                src={`/blog/${post.id}/cover.jpg`}
+                                alt={`Cover image for ${post.data.title}`}
+                                width={1920}
+                                height={1080}
+                                loading={index === 0 ? "eager" : "lazy"}
+                                decoding="async"
+                                fetchpriority={index === 0 ? "high" : undefined}
+                            />
+                        )}
                     </div>
                 </a>
             </article>
@@ -271,6 +307,12 @@ const processedPosts = publishedPosts.map((post) => {
         width: 100%;
         height: 100%;
         min-height: 14.5rem;
+    }
+
+    .posts-wrapper .post picture {
+        display: block;
+        width: 100%;
+        height: 100%;
     }
 
     .posts-wrapper .post img {

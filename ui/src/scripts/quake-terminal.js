@@ -1,6 +1,6 @@
+import quakeCss from "../styles/quake-terminal.css?inline";
 import { API_URL, CHESS_CONFIG } from "../config.ts";
-import barba from "./barba.mjs";
-import { fetchChessData } from "./chess.js";
+import { ensureBarba } from "./barba.js";
 import { getMoraxClockState } from "./status-clock.js";
 import {
   BASE_PALETTES,
@@ -10,6 +10,7 @@ import {
   getActivePalette,
   getCustomColor,
   getReactionCodex,
+  initThemeEngine,
   isAbyssUnlocked,
   normalizeHexColor,
   setCustomColor,
@@ -103,8 +104,15 @@ function makeAsciiBar(ratio, width = 18) {
   return `${"█".repeat(filled)}${"░".repeat(Math.max(0, width - filled))}`;
 }
 
-export function initQuakeTerminal() {
+export function initQuakeTerminal({ openImmediately = false } = {}) {
   if (initialized) return;
+  initThemeEngine();
+  if (!document.getElementById("morax-quake-css")) {
+    const style = document.createElement("style");
+    style.id = "morax-quake-css";
+    style.textContent = quakeCss;
+    document.head.append(style);
+  }
   const dialog = document.getElementById("quake-terminal");
   const backdrop = document.getElementById("quake-terminal-backdrop");
   if (!dialog || !backdrop) return;
@@ -196,11 +204,11 @@ export function initQuakeTerminal() {
 
   function navigateTo(url) {
     closeTerminal();
-    try {
-      barba.go(url);
-    } catch {
-      window.location.assign(url);
-    }
+    ensureBarba()
+      .then((barba) => barba.go(url))
+      .catch(() => {
+        window.location.assign(url);
+      });
   }
 
   function openTerminal() {
@@ -322,6 +330,7 @@ export function initQuakeTerminal() {
   async function runChessCommand() {
     appendLine(`Fetching Chess.com stats for ${CHESS_CONFIG.username}…`, "is-muted");
     try {
+      const { fetchChessData } = await import("./chess.js");
       const data = await fetchChessData();
       const profile = data.profile || {};
       const stats = data.stats || {};
@@ -871,4 +880,8 @@ export function initQuakeTerminal() {
       }
     }
   });
+
+  if (openImmediately) {
+    openTerminal();
+  }
 }

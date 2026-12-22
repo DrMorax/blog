@@ -1,9 +1,27 @@
-<div class="wrapper" dir="ltr">
-    <div class="menu-toggle ghost menuToggler" role="button" tabindex="0" aria-haspopup="true">
-        <slot name="toggle" />
-    </div>
+---
+interface Props {
+    label: string;
+}
 
-    <div class="fade-slide-hidden menu-dropdown" id="menuWrapper" style="z-index: 45;">
+const { label } = Astro.props;
+---
+
+<div class="wrapper" dir="ltr">
+    <button
+        type="button"
+        class="menu-toggle ghost menuToggler"
+        aria-label={label}
+        aria-haspopup="true"
+        aria-expanded="false"
+    >
+        <slot name="toggle" />
+    </button>
+
+    <div
+        class="fade-slide-hidden menu-dropdown"
+        data-menu-dropdown
+        style="z-index: 45;"
+    >
         <slot name="content" />
     </div>
 
@@ -19,6 +37,10 @@
     }
 
     .menu-toggle {
+        appearance: none;
+        border: 0;
+        font: inherit;
+        cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -29,6 +51,7 @@
     .menu-dropdown {
         inset-inline: 0;
         top: 100%;
+        contain: layout style;
     }
 
     @media (max-width: 30rem) {
@@ -42,18 +65,30 @@
     const menuTogglers = document.querySelectorAll<HTMLElement>(".menuToggler");
 
     const setMenuOpen = (
+        toggler: HTMLElement,
         menu: HTMLElement,
         overlay: HTMLElement,
         open: boolean,
     ): void => {
+        const wasOpen = menu.classList.contains("fade-slide-show");
         menu.classList.toggle("fade-slide-show", open);
         overlay.classList.toggle("show", open);
         overlay.classList.toggle("hidden", !open);
+        toggler.setAttribute("aria-expanded", String(open));
+        if (open && !wasOpen) {
+            menu.dispatchEvent(
+                new CustomEvent("morax:menuopen", { bubbles: true }),
+            );
+        }
     };
 
-    const toggleMenu = (menu: HTMLElement, overlay: HTMLElement): void => {
+    const toggleMenu = (
+        toggler: HTMLElement,
+        menu: HTMLElement,
+        overlay: HTMLElement,
+    ): void => {
         const nextOpen = !menu.classList.contains("fade-slide-show");
-        setMenuOpen(menu, overlay, nextOpen);
+        setMenuOpen(toggler, menu, overlay, nextOpen);
     };
 
     menuTogglers.forEach((toggler: HTMLElement) => {
@@ -61,34 +96,30 @@
 
         if (!wrapper) return;
 
-        const menu = wrapper.querySelector<HTMLElement>("#menuWrapper");
+        const menu = wrapper.querySelector<HTMLElement>("[data-menu-dropdown]");
         const overlay = wrapper.querySelector<HTMLElement>(".overlay");
 
         if (!menu || !overlay) return;
 
         toggler.addEventListener("click", (e: Event) => {
             e.stopPropagation();
-            toggleMenu(menu, overlay);
-        });
-
-        toggler.addEventListener("keydown", (e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleMenu(menu, overlay);
-            }
+            toggleMenu(toggler, menu, overlay);
         });
 
         overlay.addEventListener("click", () => {
-            setMenuOpen(menu, overlay, false);
+            setMenuOpen(toggler, menu, overlay, false);
         });
 
-        menu.querySelectorAll<HTMLElement>(
-            "a, button:not([data-menu-keep-open]), .ghost:not([data-menu-keep-open])",
-        ).forEach((element) => {
-            element.addEventListener("click", () => {
-                setMenuOpen(menu, overlay, false);
-            });
+        menu.addEventListener("click", (e: Event) => {
+            const target = e.target;
+            if (
+                target instanceof Element &&
+                target.closest(
+                    "a, button:not([data-menu-keep-open]), .ghost:not([data-menu-keep-open])",
+                )
+            ) {
+                setMenuOpen(toggler, menu, overlay, false);
+            }
         });
     });
 
@@ -96,7 +127,7 @@
         const target = e.target as Element;
 
         document
-            .querySelectorAll<HTMLElement>("#menuWrapper")
+            .querySelectorAll<HTMLElement>("[data-menu-dropdown]")
             .forEach((menu) => {
                 const wrapper = menu.closest(".wrapper") as HTMLElement | null;
                 if (!wrapper) return;
@@ -112,7 +143,7 @@
                     !menu.contains(target) &&
                     !toggler.contains(target)
                 ) {
-                    setMenuOpen(menu, overlay, false);
+                    setMenuOpen(toggler, menu, overlay, false);
                 }
             });
     });
@@ -120,11 +151,17 @@
     document.addEventListener("keydown", (e: KeyboardEvent) => {
         if (e.key !== "Escape") return;
         document
-            .querySelectorAll<HTMLElement>("#menuWrapper.fade-slide-show")
+            .querySelectorAll<HTMLElement>(
+                "[data-menu-dropdown].fade-slide-show",
+            )
             .forEach((menu) => {
                 const wrapper = menu.closest(".wrapper") as HTMLElement | null;
+                const toggler =
+                    wrapper?.querySelector<HTMLElement>(".menuToggler");
                 const overlay = wrapper?.querySelector<HTMLElement>(".overlay");
-                if (overlay) setMenuOpen(menu, overlay, false);
+                if (toggler && overlay) {
+                    setMenuOpen(toggler, menu, overlay, false);
+                }
             });
     });
 </script>

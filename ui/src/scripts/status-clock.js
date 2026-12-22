@@ -1,15 +1,17 @@
-const TIMEZONE = "Asia/Baghdad";
+// Iraq (Asia/Baghdad) observes fixed UTC+3 year-round (no DST since 2008).
+// Computing HH:MM directly avoids loading V8's ICU timezone database on boot.
+const BAGHDAD_OFFSET_MS = 3 * 60 * 60 * 1000;
 
-const timeFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: TIMEZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
+function formatBaghdadTime(now) {
+  const shifted = new Date(now.getTime() + BAGHDAD_OFFSET_MS);
+  const h = String(shifted.getUTCHours()).padStart(2, "0");
+  const m = String(shifted.getUTCMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+}
 
 export function getMoraxClockState(now = new Date()) {
   return {
-    time: timeFormatter.format(now),
+    time: formatBaghdadTime(now),
     status: "Probably sleeping",
     state: "asleep",
     tz: "UTC+3",

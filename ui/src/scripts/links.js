@@ -1,110 +1,10 @@
-function matchesHost(hostOnly, loc = window.location) {
-  if (!hostOnly) return true;
-  return loc.hostname.toLowerCase() === hostOnly.toLowerCase();
-}
+import {
+  applyHostGating,
+  initFooterWebrings,
+  mountWebringWidgets,
+} from "./webrings.js";
 
-function applyHostGating(root) {
-  const gated = root.querySelectorAll("[data-webring-host]");
-  gated.forEach((el) => {
-    const requiredHost = el.getAttribute("data-webring-host") || "";
-    el.hidden = !matchesHost(requiredHost);
-  });
-
-  const strips = root.matches?.("[data-webring-strip]")
-    ? [root]
-    : Array.from(root.querySelectorAll("[data-webring-strip]"));
-
-  strips.forEach((strip) => {
-    const items = Array.from(strip.querySelectorAll("[data-webring-item]"));
-    const anyVisible = items.some((item) => !item.hidden);
-    strip.hidden = !anyVisible;
-
-    const fallback = strip.parentElement?.querySelector(
-      "[data-webring-fallback]",
-    );
-    if (fallback) {
-      fallback.hidden = anyVisible;
-    }
-  });
-}
-
-function loadScriptSequential(src, mountNode) {
-  return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = false;
-    script.dataset.webringInjected = "true";
-    script.onload = () => resolve(script);
-    script.onerror = () => resolve(script);
-    mountNode.append(script);
-  });
-}
-
-function mountWebringWidgets(root) {
-  const injectedScripts = [];
-
-  const scriptSlots = root.querySelectorAll("[data-webring-scripts]");
-  scriptSlots.forEach((slot) => {
-    if (slot.closest("[hidden]") || slot.dataset.webringMounted === "true") {
-      return;
-    }
-
-    let urls = [];
-    try {
-      urls = JSON.parse(slot.getAttribute("data-webring-scripts") || "[]");
-    } catch {
-      return;
-    }
-    if (!Array.isArray(urls) || !urls.length) return;
-
-    slot.dataset.webringMounted = "true";
-
-    const stylesheet = slot.getAttribute("data-webring-stylesheet");
-    if (
-      stylesheet &&
-      !document.head.querySelector(`link[rel="stylesheet"][href="${CSS.escape(stylesheet)}"]`)
-    ) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = stylesheet;
-      document.head.append(link);
-    }
-
-    (async () => {
-      for (const src of urls) {
-        if (!slot.isConnected) break;
-        const script = await loadScriptSequential(src, slot);
-        injectedScripts.push(script);
-      }
-    })();
-  });
-
-  const iframeSlots = root.querySelectorAll("[data-webring-iframe-slot]");
-  iframeSlots.forEach((slot) => {
-    if (slot.closest("[hidden]") || slot.querySelector("iframe")) return;
-
-    const src = slot.getAttribute("data-iframe-src");
-    if (!src) return;
-
-    const iframe = document.createElement("iframe");
-    iframe.src = src;
-    iframe.title = slot.getAttribute("data-iframe-title") || "Webring widget";
-    iframe.loading = "lazy";
-    iframe.setAttribute("scrolling", "no");
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-
-    const width = slot.getAttribute("data-iframe-width");
-    const height = slot.getAttribute("data-iframe-height");
-    if (width) iframe.width = width;
-    if (height) iframe.height = height;
-
-    slot.append(iframe);
-  });
-
-  return () => {
-    injectedScripts.forEach((script) => script.remove());
-  };
-}
+export { initFooterWebrings };
 
 function copyTextFallback(text) {
   const textarea = document.createElement("textarea");
@@ -197,82 +97,90 @@ function initDirectoryFilters(container) {
 
   let activeCategory = "all";
   let query = "";
+  let categoryData = null;
 
-  const categoryData = categories.map((section) => {
-    const id = section.getAttribute("data-link-category") || "";
-    const title = section.getAttribute("data-category-title") || "";
-    const countEl = section.querySelector("[data-category-count]");
-    const directList = section.querySelector("[data-direct-links]");
-    const subcategories = Array.from(
-      section.querySelectorAll("[data-link-subcategory]"),
-    ).map((sub) => {
-      const subTitle = sub.getAttribute("data-subcategory-title") || "";
-      const subDirectList = sub.querySelector("[data-sub-direct-links]");
-      const directItems = subDirectList
-        ? Array.from(subDirectList.querySelectorAll("[data-link-item]")).map(
+  function ensureCategoryData() {
+    if (categoryData) return categoryData;
+    categoryData = categories.map((section) => {
+      const id = section.getAttribute("data-link-category") || "";
+      const title = section.getAttribute("data-category-title") || "";
+      const countEl = section.querySelector("[data-category-count]");
+      const directList = section.querySelector("[data-direct-links]");
+      const subcategories = Array.from(
+        section.querySelectorAll("[data-link-subcategory]"),
+      ).map((sub) => {
+        const subTitle = sub.getAttribute("data-subcategory-title") || "";
+        const subDirectList = sub.querySelector("[data-sub-direct-links]");
+        const directItems = subDirectList
+          ? Array.from(subDirectList.querySelectorAll("[data-link-item]")).map(
+              (item) => ({
+                el: item,
+                haystack: (
+                  `${title} ${subTitle} ${item.getAttribute("data-search-text") || item.textContent || ""}`
+                ).toLowerCase(),
+              }),
+            )
+          : [];
+        const groups = Array.from(sub.querySelectorAll("[data-link-group]")).map(
+          (group) => {
+            const groupTitle = group.getAttribute("data-group-title") || "";
+            return {
+              el: group,
+              items: Array.from(group.querySelectorAll("[data-link-item]")).map(
+                (item) => ({
+                  el: item,
+                  haystack: (
+                    `${title} ${subTitle} ${groupTitle} ${item.getAttribute("data-search-text") || item.textContent || ""}`
+                  ).toLowerCase(),
+                }),
+              ),
+            };
+          },
+        );
+
+        return {
+          el: sub,
+          id: sub.getAttribute("data-link-subcategory") || "",
+          title: subTitle,
+          directList: subDirectList,
+          directItems,
+          groups,
+        };
+      });
+
+      const directItems = directList
+        ? Array.from(directList.querySelectorAll("[data-link-item]")).map(
             (item) => ({
               el: item,
               haystack: (
-                `${title} ${subTitle} ${item.getAttribute("data-search-text") || item.textContent || ""}`
+                `${title} ${item.getAttribute("data-search-text") || item.textContent || ""}`
               ).toLowerCase(),
             }),
           )
         : [];
-      const groups = Array.from(sub.querySelectorAll("[data-link-group]")).map(
-        (group) => {
-          const groupTitle = group.getAttribute("data-group-title") || "";
-          return {
-            el: group,
-            items: Array.from(group.querySelectorAll("[data-link-item]")).map(
-              (item) => ({
-                el: item,
-                haystack: (
-                  `${title} ${subTitle} ${groupTitle} ${item.getAttribute("data-search-text") || item.textContent || ""}`
-                ).toLowerCase(),
-              }),
-            ),
-          };
-        },
-      );
 
       return {
-        el: sub,
-        id: sub.getAttribute("data-link-subcategory") || "",
-        title: subTitle,
-        directList: subDirectList,
+        el: section,
+        id,
+        title,
+        countEl,
+        directList,
         directItems,
-        groups,
+        subcategories,
       };
     });
-
-    const directItems = directList
-      ? Array.from(directList.querySelectorAll("[data-link-item]")).map((item) => ({
-          el: item,
-          haystack: (
-            `${title} ${item.getAttribute("data-search-text") || item.textContent || ""}`
-          ).toLowerCase(),
-        }))
-      : [];
-
-    return {
-      el: section,
-      id,
-      title,
-      countEl,
-      directList,
-      directItems,
-      subcategories,
-    };
-  });
+    return categoryData;
+  }
 
   function apply() {
+    const data = ensureCategoryData();
     const q = query.trim().toLowerCase();
     let totalVisible = 0;
     let visibleCategories = 0;
     const visibleCatIds = new Set();
     const visibleSubIds = new Set();
 
-    categoryData.forEach((cat) => {
+    data.forEach((cat) => {
       const catSelected = activeCategory === "all" || cat.id === activeCategory;
       let catVisible = 0;
 
@@ -359,7 +267,7 @@ function initDirectoryFilters(container) {
       } else if (activeCategory === "all") {
         statusEl.textContent = `Showing ${totalVisible} ${totalVisible === 1 ? "link" : "links"} across ${visibleCategories} ${visibleCategories === 1 ? "category" : "categories"}`;
       } else {
-        const selected = categoryData.find((c) => c.id === activeCategory);
+        const selected = data.find((c) => c.id === activeCategory);
         const label = selected ? selected.title : activeCategory;
         statusEl.textContent = `Showing ${totalVisible} ${totalVisible === 1 ? "link" : "links"} in ${label}`;
       }
@@ -409,18 +317,9 @@ function initDirectoryFilters(container) {
     cleanups.push(() => resetBtn.removeEventListener("click", onReset));
   }
 
-  apply();
-
   return () => {
     cleanups.forEach((fn) => fn());
   };
-}
-
-export function initFooterWebrings() {
-  const footer = document.querySelector("footer.colophon");
-  if (!footer) return;
-  applyHostGating(footer);
-  mountWebringWidgets(footer);
 }
 
 export function initLinksPage(container) {

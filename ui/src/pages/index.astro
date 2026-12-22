@@ -3,6 +3,7 @@ import Base from "@/layouts/Base.astro";
 import Feed from "@/components/Feed.astro";
 import IraqClock from "@/components/reusable/IraqClock.astro";
 import { nowMeta } from "@/data/now";
+import { getResponsiveImage } from "@/utils/responsive-image.mjs";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 type BlogEntry = CollectionEntry<"blog">;
@@ -24,6 +25,14 @@ const PAGE_SIZE = 5;
 const start = (currentPage - 1) * PAGE_SIZE;
 const posts = sorted.slice(start, start + PAGE_SIZE);
 
+const leadCover = posts[0]
+    ? await getResponsiveImage(`/blog/${posts[0].id}/cover.jpg`, {
+          widths: [420, 680, 960],
+      })
+    : null;
+const coverSizes =
+    "(max-width: 56rem) calc(100vw - 2rem), (max-width: 74rem) 37vw, 416px";
+
 const siteURL = Astro.site ?? new URL("https://morax.dev");
 const description =
     "A personal stash of tech notes, security experiments, and things I don't want to forget.";
@@ -39,6 +48,15 @@ const websiteJsonLd = {
 <Base
     title="Morax - Tech Notes & Security Experiments"
     description={description}
+    preloadLcpImage={
+        leadCover
+            ? {
+                  srcset: leadCover.avifSrcSet,
+                  sizes: coverSizes,
+                  type: "image/avif",
+              }
+            : undefined
+    }
     jsonLd={websiteJsonLd}
 >
     <section class="home-masthead" aria-labelledby="home-title">

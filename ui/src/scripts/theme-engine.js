@@ -154,10 +154,36 @@ const SECRET_WORDS = ["abyss", "hacktheplanet"];
 let toastTimer = null;
 let fxBodyTimer = null;
 let faviconTimer = null;
+let animationsCssPromise = null;
+let extraThemesCssPromise = null;
 let initialized = false;
 let applyPaletteRef = null;
 let applyModeRef = null;
 let applyCustomColorRef = null;
+let unlockAbyssRef = null;
+
+export function unlockAbyss(reason = "Easter egg triggered") {
+  if (!initialized) initThemeEngine();
+  if (unlockAbyssRef) unlockAbyssRef(reason);
+}
+
+function ensureAnimationsCss() {
+  if (!animationsCssPromise) {
+    animationsCssPromise = import("./lazy-animations-css.js").then(
+      ({ injectAnimationsCss }) => injectAnimationsCss(),
+    );
+  }
+  return animationsCssPromise;
+}
+
+function ensureExtraThemesCss() {
+  if (!extraThemesCssPromise) {
+    extraThemesCssPromise = import("./lazy-themes-css.js").then(
+      ({ injectExtraThemesCss }) => injectExtraThemesCss(),
+    );
+  }
+  return extraThemesCssPromise;
+}
 
 function capitalize(word) {
   return word.charAt(0).toUpperCase() + word.slice(1);
@@ -193,7 +219,10 @@ export function getActivePalette() {
 }
 
 export function getActiveMode() {
-  return document.documentElement.classList.contains("light")
+  const root = document.documentElement;
+  if (root.classList.contains("light")) return "light";
+  if (root.classList.contains("dark")) return "dark";
+  return window.matchMedia("(prefers-color-scheme: light)").matches
     ? "light"
     : "dark";
 }
@@ -304,8 +333,10 @@ function lookupReaction(prev, next) {
 }
 
 function showToast({ title, badge, subtitle }) {
+  ensureAnimationsCss();
   const toast = document.getElementById("reaction-toast");
   if (!toast) return;
+  toast.hidden = false;
 
   const titleEl = toast.querySelector("[data-reaction-title]");
   const badgeEl = toast.querySelector("[data-reaction-badge]");
@@ -353,8 +384,10 @@ function spawnParticles(
 
 function playReactionEffect(fx, origin, reducedMotion) {
   if (reducedMotion.matches) return;
+  ensureAnimationsCss();
   const layer = document.getElementById("reaction-fx");
   if (!layer) return;
+  layer.hidden = false;
 
   const styles = getComputedStyle(document.documentElement);
   const primary = styles.getPropertyValue("--primary-color").trim();
@@ -510,6 +543,7 @@ function updateMenuUI({ syncTab = false } = {}) {
 }
 
 function switchWithRipple(event, trigger, reducedMotion, applyChange) {
+  ensureAnimationsCss();
   const startViewTransition = document.startViewTransition?.bind(document);
   if (!startViewTransition || reducedMotion.matches) {
     applyChange();
@@ -601,11 +635,13 @@ export function initThemeEngine() {
       (savedPalette === SECRET_PALETTE && isAbyssUnlocked()));
   const initialPalette = canUseSaved ? savedPalette : DEFAULT_PALETTE;
   root.classList.add(initialPalette);
-  updateFavicon();
+  ensureExtraThemesCss();
+  ensureAnimationsCss();
   updateMenuUI({ syncTab: true });
+  requestAnimationFrame(() => updateFavicon());
 
   function emitChange(palette, previous) {
-    const mode = root.classList.contains("light") ? "light" : "dark";
+    const mode = getActiveMode();
     window.dispatchEvent(
       new CustomEvent("morax:palettechange", {
         detail: { palette, previous, mode },
@@ -623,6 +659,10 @@ export function initThemeEngine() {
     }
     const prevPalette = getActivePalette();
     if (prevPalette === nextPalette) return false;
+
+    if (nextPalette !== DEFAULT_PALETTE) {
+      ensureExtraThemesCss();
+    }
 
     const origin =
       event && (event.clientX !== 0 || event.clientY !== 0)
@@ -670,7 +710,7 @@ export function initThemeEngine() {
 
       // Bonus unlock: discovering all 11 base elemental reactions unlocks Abyss!
       if (baseFound === BASE_REACTION_IDS.length && !isAbyssUnlocked()) {
-        setTimeout(() => unlockAbyss("All 11 reactions mastered"), 950);
+        setTimeout(() => doUnlockAbyss("All 11 reactions mastered"), 950);
       }
     }
 
@@ -737,11 +777,13 @@ export function initThemeEngine() {
   applyModeRef = applyMode;
   applyCustomColorRef = applyCustomColor;
 
-  function unlockAbyss(reason = "Easter egg triggered") {
+  function doUnlockAbyss(reason = "Easter egg triggered") {
     const already = isAbyssUnlocked();
     localStorage.setItem(STORAGE_KEYS.abyssUnlocked, "1");
     updateMenuUI();
 
+    ensureExtraThemesCss();
+    ensureAnimationsCss();
     applyPalette(SECRET_PALETTE, { silent: true });
     playReactionEffect(
       "glitch",
@@ -754,6 +796,7 @@ export function initThemeEngine() {
       subtitle: `${reason} - Abyss is now available in the theme menu.`,
     });
   }
+  unlockAbyssRef = doUnlockAbyss;
 
   // Light/dark toggle
   const themeToggler = document.getElementById("themeToggler");
@@ -794,64 +837,5 @@ export function initThemeEngine() {
       if (!paletteValue) return;
       applyPalette(paletteValue, { event, trigger: item });
     });
-  });
-
-  // Easter egg #1 & #2: Konami code + secret typed words ("abyss", "hacktheplanet")
-  let konamiIdx = 0;
-  let typedBuffer = "";
-  window.addEventListener("keydown", (event) => {
-    const target = event.target;
-    if (
-      target instanceof HTMLElement &&
-      (target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.tagName === "SELECT" ||
-        target.isContentEditable)
-    ) {
-      return;
-    }
-
-    const key = event.key.toLowerCase();
-
-    if (key === KONAMI_SEQ[konamiIdx]) {
-      konamiIdx++;
-      if (konamiIdx === KONAMI_SEQ.length) {
-        konamiIdx = 0;
-        unlockAbyss("Konami code accepted");
-        return;
-      }
-    } else {
-      konamiIdx = key === KONAMI_SEQ[0] ? 1 : 0;
-    }
-
-    if (key.length === 1 && /^[a-z0-9]$/.test(key)) {
-      typedBuffer = (typedBuffer + key).slice(-16);
-      const matched = SECRET_WORDS.find((word) => typedBuffer.endsWith(word));
-      if (matched) {
-        typedBuffer = "";
-        unlockAbyss(
-          matched === "hacktheplanet"
-            ? "Hack the planet!"
-            : "You stared into the Abyss",
-        );
-      }
-    }
-  });
-
-  // Easter egg #3: Clicking the navbar logo 7 times rapidly
-  let logoClicks = 0;
-  let logoTimer = null;
-  const logoLink = document.querySelector("nav a.logo");
-  logoLink?.addEventListener("click", () => {
-    logoClicks++;
-    if (logoTimer) clearTimeout(logoTimer);
-    if (logoClicks >= 7) {
-      logoClicks = 0;
-      unlockAbyss("7 taps for the Seven");
-      return;
-    }
-    logoTimer = setTimeout(() => {
-      logoClicks = 0;
-    }, 2400);
   });
 }

@@ -147,7 +147,7 @@ export const WEBRINGS: WebringEntry[] = [
       "https://mashumaro.nekoweb.org/genshinring/members.html?action=previous",
     nextUrl:
       "https://mashumaro.nekoweb.org/genshinring/members.html?action=next",
-    badgeSrc: "https://mashumaro.nekoweb.org/media/genshin/button2.png",
+    badgeSrc: "/webring/genshin-ring.webp",
     badgeWidth: 88,
     badgeHeight: 31,
     placement: "both",

@@ -1,0 +1,17 @@
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/blog/*
+  Cache-Control: public, max-age=2592000
+
+/webring/*
+  Cache-Control: public, max-age=2592000
+
+/fallback-cover.jpg
+  Cache-Control: public, max-age=2592000
+
+/favicon.png
+  Cache-Control: public, max-age=2592000
+
+/404.jpg
+  Cache-Control: public, max-age=2592000

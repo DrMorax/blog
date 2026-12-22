@@ -1,4 +1,4 @@
-import barba from "./barba.mjs";
+import { ensureBarba } from "./barba.js";
 
 const GRID = 18;
 const TICK_MS = 115;
@@ -7,7 +7,10 @@ const LAST_TELEPORT_KEY = "morax-last-teleport";
 
 function readThemeColors() {
   const root = document.documentElement;
-  const isLight = root.classList.contains("light");
+  const isLight =
+    root.classList.contains("light") ||
+    (!root.classList.contains("dark") &&
+      window.matchMedia("(prefers-color-scheme: light)").matches);
   const styles = getComputedStyle(root);
   const bg = styles.getPropertyValue("--background-color").trim() || (isLight ? "#ecece8" : "#07080a");
   const card = styles.getPropertyValue("--card-background-color").trim() || (isLight ? "#f9f9f7" : "#0e1014");
@@ -67,11 +70,11 @@ export function initNotFoundToy(container) {
 
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const go = () => {
-        try {
-          barba.go(targetUrl);
-        } catch {
-          window.location.assign(targetUrl);
-        }
+        ensureBarba()
+          .then((barba) => barba.go(targetUrl))
+          .catch(() => {
+            window.location.assign(targetUrl);
+          });
       };
 
       if (reduced) {

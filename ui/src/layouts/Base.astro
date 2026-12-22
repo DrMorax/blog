@@ -8,13 +8,16 @@ import { getRelMeLinks } from "@/data/links";
 
 import "@/styles/global.css";
 import "@/styles/themes.css";
-import "@/styles/article.css";
-import "@/styles/animations.css";
 
 interface Props {
     title?: string;
     description?: string;
     image?: string;
+    preloadLcpImage?: {
+        srcset: string;
+        sizes: string;
+        type?: string;
+    };
     type?: "website" | "article";
     canonical?: string;
     noindex?: boolean;
@@ -27,6 +30,7 @@ const {
     title = "Morax",
     description = "A personal stash of tech notes, security experiments, and things I don't want to forget.",
     image,
+    preloadLcpImage,
     type = "website",
     canonical,
     noindex = false,
@@ -52,6 +56,18 @@ const relMeLinks = getRelMeLinks();
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {
+            preloadLcpImage && (
+                <link
+                    rel="preload"
+                    as="image"
+                    type={preloadLcpImage.type ?? "image/avif"}
+                    imagesrcset={preloadLcpImage.srcset}
+                    imagesizes={preloadLcpImage.sizes}
+                    fetchpriority="high"
+                />
+            )
+        }
         <link rel="icon" type="image/png" href="/favicon.png" />
         <link
             rel="alternate"
@@ -105,8 +121,6 @@ const relMeLinks = getRelMeLinks();
                 />
             )
         }
-        <!-- Theme and view transition stuff -->
-        <script src="../scripts/barba.js"></script>
     </head>
     <body data-barba="wrapper">
         <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
@@ -127,13 +141,14 @@ const relMeLinks = getRelMeLinks();
             <Footer />
         </div>
         <QuakeTerminal />
-        <div id="reaction-fx" class="reaction-fx-layer" aria-hidden="true"></div>
+        <div id="reaction-fx" class="reaction-fx-layer" aria-hidden="true" hidden></div>
         <div
             id="reaction-toast"
             class="reaction-toast"
             role="status"
             aria-live="polite"
             aria-atomic="true"
+            hidden
         >
             <div class="reaction-toast-head">
                 <span data-reaction-title></span>
@@ -145,17 +160,63 @@ const relMeLinks = getRelMeLinks();
 </html>
 
 <script>
-    import { initThemeEngine } from "@/scripts/theme-engine.js";
+    import { initRouter } from "@/scripts/barba.js";
+    import { initThemeBoot } from "@/scripts/theme-boot.js";
     import { initElementalCensus } from "@/scripts/census.js";
     import { initSiteVisitor } from "@/scripts/visitors.js";
-    import { initQuakeTerminal } from "@/scripts/quake-terminal.js";
     import { initAdminOnly } from "@/scripts/admin-link.js";
-    import { initFooterWebrings } from "@/scripts/links.js";
+    import { initFooterWebrings } from "@/scripts/webrings.js";
 
-    initThemeEngine();
+    initRouter();
+    initThemeBoot();
     initElementalCensus();
     initSiteVisitor();
-    initQuakeTerminal();
     initAdminOnly();
     initFooterWebrings();
+
+    // Lazy-load Quake terminal on first click or keyboard shortcut (~ / ` / Ctrl+K)
+    let terminalLoaded = false;
+    const loadAndOpenTerminal = () => {
+        if (terminalLoaded) return;
+        terminalLoaded = true;
+        document.removeEventListener("click", onTerminalClick);
+        window.removeEventListener("keydown", onTerminalKeydown);
+        import("@/scripts/quake-terminal.js").then(({ initQuakeTerminal }) => {
+            initQuakeTerminal({ openImmediately: true });
+        });
+    };
+    const onTerminalClick = (event: MouseEvent) => {
+        const target = event.target;
+        if (
+            target instanceof Element &&
+            target.closest("#terminalToggler, [data-open-terminal]")
+        ) {
+            loadAndOpenTerminal();
+        }
+    };
+    const onTerminalKeydown = (event: KeyboardEvent) => {
+        if (
+            (event.ctrlKey || event.metaKey) &&
+            event.key.toLowerCase() === "k"
+        ) {
+            event.preventDefault();
+            loadAndOpenTerminal();
+            return;
+        }
+        if (event.key === "`" || event.key === "~") {
+            const target = event.target;
+            const inEditable =
+                target instanceof HTMLElement &&
+                (target.tagName === "INPUT" ||
+                    target.tagName === "TEXTAREA" ||
+                    target.tagName === "SELECT" ||
+                    target.isContentEditable);
+            if (!inEditable) {
+                event.preventDefault();
+                loadAndOpenTerminal();
+            }
+        }
+    };
+    document.addEventListener("click", onTerminalClick);
+    window.addEventListener("keydown", onTerminalKeydown);
 </script>

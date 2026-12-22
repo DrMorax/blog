@@ -1,7 +1,19 @@
 ---
 import { getFooterWebrings } from "@/data/links";
+import { getResponsiveImage } from "@/utils/responsive-image.mjs";
 
-const footerWebrings = getFooterWebrings();
+const footerWebrings = await Promise.all(
+    getFooterWebrings().map(async (ring) => {
+        if (ring.kind === "static" && ring.badgeSrc?.startsWith("/")) {
+            const w = ring.badgeWidth ?? 88;
+            const badgeImage = await getResponsiveImage(ring.badgeSrc, {
+                widths: [w, w * 2],
+            });
+            return { ...ring, badgeImage };
+        }
+        return { ...ring, badgeImage: null };
+    }),
+);
 const allHostGated =
     footerWebrings.length > 0 &&
     footerWebrings.every((ring) => Boolean(ring.hostOnly));
@@ -54,14 +66,37 @@ const allHostGated =
                                                 data-barba-prevent
                                                 title={ring.name}
                                             >
-                                                <img
-                                                    src={ring.badgeSrc}
-                                                    alt={ring.name}
-                                                    width={ring.badgeWidth ?? 88}
-                                                    height={ring.badgeHeight ?? 31}
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                />
+                                                {ring.badgeImage ? (
+                                                    <picture>
+                                                        <source
+                                                            type="image/avif"
+                                                            srcset={ring.badgeImage.avifSrcSet}
+                                                            sizes={`${ring.badgeWidth ?? 88}px`}
+                                                        />
+                                                        <source
+                                                            type="image/webp"
+                                                            srcset={ring.badgeImage.webpSrcSet}
+                                                            sizes={`${ring.badgeWidth ?? 88}px`}
+                                                        />
+                                                        <img
+                                                            src={ring.badgeImage.fallbackSrc}
+                                                            alt={ring.name}
+                                                            width={ring.badgeWidth ?? 88}
+                                                            height={ring.badgeHeight ?? 31}
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                        />
+                                                    </picture>
+                                                ) : (
+                                                    <img
+                                                        src={ring.badgeSrc}
+                                                        alt={ring.name}
+                                                        width={ring.badgeWidth ?? 88}
+                                                        height={ring.badgeHeight ?? 31}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                    />
+                                                )}
                                             </a>
                                         ) : (
                                             <a
@@ -231,10 +266,16 @@ const allHostGated =
     .colophon-ring-name {
         display: inline-flex;
         align-items: center;
-        padding: 0.24rem 0.48rem;
+        justify-content: center;
+        min-height: 2rem;
+        padding: 0.24rem 0.55rem;
         color: var(--muted-color);
         text-decoration: none;
         line-height: 1.2;
+    }
+
+    .colophon-ring-step {
+        min-width: 1.75rem;
     }
 
     .colophon-ring-name {

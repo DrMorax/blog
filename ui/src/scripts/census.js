@@ -1,5 +1,5 @@
 import { API_URL } from "../config.ts";
-import { getActivePalette, isElementPalette } from "./theme-engine.js";
+import { getActivePalette, isElementPalette } from "./theme-boot.js";
 
 const PALETTE_LABELS = {
   anemo: "Anemo",
@@ -24,9 +24,14 @@ const PALETTE_COLOR_VARS = {
 };
 
 const SESSION_KEY = "census-last-palette";
-const formatter = new Intl.NumberFormat("en");
+let formatter = null;
 let censusInitialized = false;
 let inFlightController = null;
+
+function formatCount(count) {
+  if (!formatter) formatter = new Intl.NumberFormat("en");
+  return formatter.format(count);
+}
 
 function renderCensus(data) {
   const widgets = document.querySelectorAll("[data-elemental-census]");
@@ -48,7 +53,7 @@ function renderCensus(data) {
     const totalEl = widget.querySelector("[data-census-total]");
 
     if (totalEl) {
-      totalEl.textContent = `${formatter.format(total)} ${total === 1 ? "vote" : "votes"}`;
+      totalEl.textContent = `${formatCount(total)} ${total === 1 ? "vote" : "votes"}`;
     }
 
     if (barEl) {
@@ -127,15 +132,48 @@ export function initElementalCensus() {
   if (censusInitialized) return;
   censusInitialized = true;
 
+  let loaded = false;
   const initial = getActivePalette();
   const lastReported = sessionStorage.getItem(SESSION_KEY);
   const shouldVote = isElementPalette(initial) && lastReported !== initial;
-  fetchOrVote(initial, shouldVote);
+
+  const triggerInitialFetch = () => {
+    if (loaded) return;
+    loaded = true;
+    fetchOrVote(getActivePalette(), shouldVote);
+  };
+
+  if (shouldVote) {
+    const schedule = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(triggerInitialFetch, { timeout: 2500 });
+      } else {
+        window.setTimeout(triggerInitialFetch, 300);
+      }
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+  } else {
+    // Only fetch read-only census distribution once the theme menu is opened.
+    document.addEventListener(
+      "morax:menuopen",
+      (event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.querySelector("[data-theme-menu]")
+        ) {
+          triggerInitialFetch();
+        }
+      },
+      { passive: true },
+    );
+  }
 
   window.addEventListener("morax:palettechange", (event) => {
     const next = event?.detail?.palette;
     if (!next || !isElementPalette(next)) return;
     if (sessionStorage.getItem(SESSION_KEY) === next) return;
+    loaded = true;
     fetchOrVote(next, true);
   });
 }

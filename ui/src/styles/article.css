@@ -146,6 +146,10 @@
     text-decoration: underline;
 }
 
+.post-prose picture {
+    display: block;
+}
+
 .post-prose img {
     display: block;
     max-width: 100%;
@@ -156,7 +160,8 @@
     background-color: var(--surface-subtle);
 }
 
-.post-prose > p:has(> img:only-child) {
+.post-prose > p:has(> img:only-child),
+.post-prose > p:has(> picture:only-child) {
     max-width: 46rem;
 }
 

@@ -3,6 +3,8 @@ import { DASHBOARD_URL, links } from "@/config";
 import { Icon } from "astro-icon/components";
 import MobileMenu from "./MobileMenu.astro";
 import ThemeMenu from "./ThemeMenu.astro";
+
+const currentPath = Astro.url.pathname.replace(/\/$/, "");
 ---
 
 <nav class="masthead" aria-label="Primary">
@@ -10,13 +12,19 @@ import ThemeMenu from "./ThemeMenu.astro";
         <div class="nav-mobile">
             <MobileMenu />
         </div>
-        <a href="/" class="ghost logo link" aria-label="Morax Home">
+        <a href="/" class="ghost logo link" aria-label="MORAX.DEV — Home">
             <Icon name="logo" class="logo-mark" width="2.1rem" height="1.2rem" aria-hidden="true" />
             <span class="logo-wordmark">MORAX<span class="logo-tld">.DEV</span></span>
         </a>
         <div class="links-wrapper">
             {links.nav.map((link) => (
-                <a class="ghost link nav-link" href={link.href}>
+                <a
+                    class:list={[
+                        "ghost link nav-link",
+                        { active: link.href.replace(/\/$/, "") === currentPath },
+                    ]}
+                    href={link.href}
+                >
                     <span class="nav-slash" aria-hidden="true">/</span>{link.name}
                 </a>
             ))}

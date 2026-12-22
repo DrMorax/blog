@@ -2,6 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import PageSpread from "@/components/PageSpread.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
+import { getResponsiveImage } from "@/utils/responsive-image.mjs";
 
 type BlogEntry = CollectionEntry<"blog">;
 const allPosts: BlogEntry[] = await getCollection("blog");
@@ -11,6 +12,7 @@ const publishedPosts = allPosts
         slug: post.id,
         title: post.data.title,
     }));
+const artImage = await getResponsiveImage("/404.jpg", { widths: [320, 560] });
 ---
 
 <Base
@@ -53,11 +55,37 @@ const publishedPosts = allPosts
                 </p>
 
                 <figure class="not-found-art">
-                    <img
-                        src="/404.jpg"
-                        alt="Confused 404 illustration"
-                        loading="eager"
-                    />
+                    {artImage ? (
+                        <picture>
+                            <source
+                                type="image/avif"
+                                srcset={artImage.avifSrcSet}
+                                sizes="(max-width: 50rem) min(17.5rem, calc(100vw - 2rem)), 280px"
+                            />
+                            <source
+                                type="image/webp"
+                                srcset={artImage.webpSrcSet}
+                                sizes="(max-width: 50rem) min(17.5rem, calc(100vw - 2rem)), 280px"
+                            />
+                            <img
+                                src={artImage.fallbackSrc}
+                                alt="Confused 404 illustration"
+                                width={artImage.width}
+                                height={artImage.height}
+                                loading="eager"
+                                fetchpriority="high"
+                            />
+                        </picture>
+                    ) : (
+                        <img
+                            src="/404.jpg"
+                            alt="Confused 404 illustration"
+                            width={735}
+                            height={723}
+                            loading="eager"
+                            fetchpriority="high"
+                        />
+                    )}
                 </figure>
             </div>
 

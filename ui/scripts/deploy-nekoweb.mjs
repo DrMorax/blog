@@ -114,6 +114,12 @@ function stageAndZip(distDir, tmpDir) {
   const stageDir = path.join(tmpDir, "stage");
   fs.cpSync(distDir, stageDir, { recursive: true });
 
+  // Strip Cloudflare Pages-specific _headers file from Nekoweb bundle
+  const cfHeaders = path.join(stageDir, "_headers");
+  if (fs.existsSync(cfHeaders)) {
+    fs.rmSync(cfHeaders);
+  }
+
   const old404 = path.join(stageDir, "404.html");
   const new404 = path.join(stageDir, "not_found.html");
   let renamed404 = false;

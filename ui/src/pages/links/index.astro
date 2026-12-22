@@ -1,6 +1,7 @@
 ---
 import Base from "@/layouts/Base.astro";
 import PageSpread from "@/components/PageSpread.astro";
+import { getResponsiveImage } from "@/utils/responsive-image.mjs";
 import {
     LINK_CATEGORIES,
     NEIGHBOR_BUTTONS,
@@ -20,6 +21,19 @@ const siteURL = Astro.site ?? new URL("https://morax.dev");
 const description = linksMeta.summary;
 const totalLinks = countAllLinks(LINK_CATEGORIES);
 const categoryCount = LINK_CATEGORIES.length;
+
+const webringsWithImages = await Promise.all(
+    WEBRINGS.map(async (ring) => {
+        if (ring.kind === "static" && ring.badgeSrc?.startsWith("/")) {
+            const w = ring.badgeWidth ?? 88;
+            const badgeImage = await getResponsiveImage(ring.badgeSrc, {
+                widths: [w, w * 2],
+            });
+            return { ...ring, badgeImage };
+        }
+        return { ...ring, badgeImage: null };
+    }),
+);
 
 const categoriesWithMeta = LINK_CATEGORIES.map((category) => {
     const id = getCategoryId(category);
@@ -85,10 +99,10 @@ const linksJsonLd = {
                     <p id="webrings-heading" class="eyebrow">
                         Webrings
                     </p>
-                    {WEBRINGS.length > 0 ? (
+                    {webringsWithImages.length > 0 ? (
                         <>
                             <ul class="webring-list" data-webring-strip>
-                                {WEBRINGS.map((ring) => (
+                                {webringsWithImages.map((ring) => (
                                     <li
                                         class="webring-card"
                                         data-webring-item
@@ -150,22 +164,45 @@ const linksJsonLd = {
                                                             data-barba-prevent
                                                             title={ring.name}
                                                         >
-                                                            <img
-                                                                src={
-                                                                    ring.badgeSrc
-                                                                }
-                                                                alt={ring.name}
-                                                                width={
-                                                                    ring.badgeWidth ??
-                                                                    88
-                                                                }
-                                                                height={
-                                                                    ring.badgeHeight ??
-                                                                    31
-                                                                }
-                                                                loading="lazy"
-                                                                decoding="async"
-                                                            />
+                                                            {ring.badgeImage ? (
+                                                                <picture>
+                                                                    <source
+                                                                        type="image/avif"
+                                                                        srcset={ring.badgeImage.avifSrcSet}
+                                                                        sizes={`${ring.badgeWidth ?? 88}px`}
+                                                                    />
+                                                                    <source
+                                                                        type="image/webp"
+                                                                        srcset={ring.badgeImage.webpSrcSet}
+                                                                        sizes={`${ring.badgeWidth ?? 88}px`}
+                                                                    />
+                                                                    <img
+                                                                        src={ring.badgeImage.fallbackSrc}
+                                                                        alt={ring.name}
+                                                                        width={ring.badgeWidth ?? 88}
+                                                                        height={ring.badgeHeight ?? 31}
+                                                                        loading="lazy"
+                                                                        decoding="async"
+                                                                    />
+                                                                </picture>
+                                                            ) : (
+                                                                <img
+                                                                    src={
+                                                                        ring.badgeSrc
+                                                                    }
+                                                                    alt={ring.name}
+                                                                    width={
+                                                                        ring.badgeWidth ??
+                                                                        88
+                                                                    }
+                                                                    height={
+                                                                        ring.badgeHeight ??
+                                                                        31
+                                                                    }
+                                                                    loading="lazy"
+                                                                    decoding="async"
+                                                                />
+                                                            )}
                                                         </a>
                                                     )}
                                                     {ring.randomUrl && (
@@ -1060,6 +1097,8 @@ const linksJsonLd = {
 
         .webring-controls.has-badge .webring-btn {
             border: 0;
+            min-width: 1.75rem;
+            justify-content: center;
             padding: 0.25rem 0.55rem;
             font-size: 0.82rem;
         }
@@ -1242,6 +1281,7 @@ const linksJsonLd = {
         .badge-snippet {
             margin: 0;
             padding: 0.65rem 0.75rem;
+            min-height: 4.6rem;
             border: 1px solid var(--border-color);
             background: var(--surface-subtle);
             color: var(--color);
@@ -1379,6 +1419,10 @@ const linksJsonLd = {
             opacity: 0.8;
         }
 
+        .links-filter.active .filter-count {
+            opacity: 1;
+        }
+
         .links-search-wrap {
             flex: 0 1 18rem;
             min-width: min(14rem, 100%);
@@ -1417,6 +1461,11 @@ const linksJsonLd = {
 
         .link-category {
             scroll-margin-top: calc(var(--nav-height) + 1.25rem);
+        }
+
+        .link-category:nth-child(n + 2) {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 1500px;
         }
 
         .link-category[hidden],
@@ -1496,6 +1545,12 @@ const linksJsonLd = {
             color: var(--primary-color);
         }
 
+        .subcategory-head .cat-anchor {
+            display: inline-flex;
+            align-items: center;
+            min-height: 1.55rem;
+        }
+
         .link-group {
             margin-top: 1.05rem;
             scroll-margin-top: calc(var(--nav-height) + 1.25rem);
@@ -1561,6 +1616,9 @@ const linksJsonLd = {
         }
 
         .link-title {
+            display: inline-block;
+            padding-block: 0.12rem;
+            min-height: 1.55rem;
             color: var(--color);
             font-weight: 600;
             font-size: 0.96rem;

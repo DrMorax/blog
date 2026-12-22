@@ -33,12 +33,33 @@ export function initLightbox(container) {
   const nextBtn = dialog.querySelector(".lightbox-next");
 
   let activeIndex = 0;
+  let loadToken = 0;
 
   function render(index) {
     activeIndex = (index + images.length) % images.length;
+    const token = ++loadToken;
     const source = images[activeIndex];
-    imgEl.src = source.currentSrc || source.src;
+    const previewSrc = source.currentSrc || source.src;
+    const fullSrc = source.dataset.fullSrc || previewSrc;
+
     imgEl.alt = source.alt || "";
+    if (fullSrc === previewSrc) {
+      imgEl.src = fullSrc;
+    } else {
+      // Show the already-loaded inline image immediately, then swap in the full-resolution original.
+      imgEl.src = previewSrc;
+      const hiRes = new Image();
+      hiRes.decoding = "async";
+      hiRes.onload = () => {
+        if (token === loadToken) {
+          imgEl.src = fullSrc;
+        }
+      };
+      hiRes.src = fullSrc;
+      if (hiRes.complete && hiRes.naturalWidth > 0) {
+        imgEl.src = fullSrc;
+      }
+    }
 
     const parts = [];
     if (source.alt) parts.push(source.alt);

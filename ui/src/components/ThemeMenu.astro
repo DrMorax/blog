@@ -1,10 +1,37 @@
 ---
 import { Icon } from "astro-icon/components";
 import Menu from "./reusable/Menu.astro";
+
+const elementItems = [
+    { id: "anemo", label: "Anemo" },
+    { id: "geo", label: "Geo" },
+    { id: "electro", label: "Electro" },
+    { id: "dendro", label: "Dendro" },
+    { id: "hydro", label: "Hydro" },
+    { id: "pyro", label: "Pyro" },
+    { id: "cryo", label: "Cryo" },
+];
+
+const presetItems = [
+    { id: "monochrome", label: "Monochrome" },
+    { id: "paper", label: "Paper" },
+    { id: "gruvbox", label: "Gruvbox" },
+    { id: "nord", label: "Nord" },
+    { id: "catppuccin", label: "Catppuccin" },
+    { id: "bubblegum", label: "Bubblegum" },
+    { id: "phosphor", label: "Phosphor" },
+    { id: "synthwave", label: "Synthwave" },
+    { id: "matcha", label: "Matcha" },
+    { id: "rose-pine", label: "Rosé Pine" },
+    { id: "tokyo-night", label: "Tokyo Night" },
+    { id: "solarized", label: "Solarized" },
+    { id: "crimson", label: "Crimson" },
+    { id: "kanagawa", label: "Kanagawa" },
+];
 ---
 
-<Menu>
-    <fragment slot="content" class="menu card">
+<Menu label="Theme settings">
+    <div slot="content" class="menu card" data-theme-menu>
         <div
             class="theme-tabs"
             role="tablist"
@@ -43,14 +70,22 @@ import Menu from "./reusable/Menu.astro";
             data-theme-panel="elements"
             hidden
         >
-            <li data-palette="anemo">Anemo</li>
-            <li data-palette="geo">Geo</li>
-            <li data-palette="electro">Electro</li>
-            <li data-palette="dendro">Dendro</li>
-            <li data-palette="hydro">Hydro</li>
-            <li data-palette="pyro">Pyro</li>
-            <li data-palette="cryo">Cryo</li>
-            <li data-palette="abyss" data-secret-palette hidden>
+            {elementItems.map((item) => (
+                <li
+                    data-palette={item.id}
+                    style={`--swatch-color: var(--${item.id}-primary)`}
+                >
+                    <span class="palette-swatch" aria-hidden="true"></span>
+                    {item.label}
+                </li>
+            ))}
+            <li
+                data-palette="abyss"
+                data-secret-palette
+                hidden
+                style="--swatch-color: var(--abyss-primary)"
+            >
+                <span class="palette-swatch" aria-hidden="true"></span>
                 <span>Abyss</span>
                 <span class="secret-tag" aria-label="Secret palette">✦</span>
             </li>
@@ -62,21 +97,21 @@ import Menu from "./reusable/Menu.astro";
             aria-labelledby="theme-tab-presets"
             data-theme-panel="presets"
         >
-            <li data-palette="monochrome">Monochrome</li>
-            <li data-palette="paper">Paper</li>
-            <li data-palette="gruvbox">Gruvbox</li>
-            <li data-palette="nord">Nord</li>
-            <li data-palette="catppuccin">Catppuccin</li>
-            <li data-palette="bubblegum">Bubblegum</li>
-            <li data-palette="phosphor">Phosphor</li>
-            <li data-palette="synthwave">Synthwave</li>
-            <li data-palette="matcha">Matcha</li>
-            <li data-palette="rose-pine">Rosé Pine</li>
-            <li data-palette="tokyo-night">Tokyo Night</li>
-            <li data-palette="solarized">Solarized</li>
-            <li data-palette="crimson">Crimson</li>
-            <li data-palette="kanagawa">Kanagawa</li>
-            <li data-palette="custom" class="custom-palette-item">
+            {presetItems.map((item) => (
+                <li
+                    data-palette={item.id}
+                    style={`--swatch-color: var(--${item.id}-primary)`}
+                >
+                    <span class="palette-swatch" aria-hidden="true"></span>
+                    {item.label}
+                </li>
+            ))}
+            <li
+                data-palette="custom"
+                class="custom-palette-item"
+                style="--swatch-color: var(--custom-primary)"
+            >
+                <span class="palette-swatch" aria-hidden="true"></span>
                 <span>Custom</span>
                 <label
                     class="custom-color-picker"
@@ -98,13 +133,13 @@ import Menu from "./reusable/Menu.astro";
         <div id="themeToggler" class="mode-switch">
             <div class="dark-only">
                 <div class="theme-icon ghost">
-                    <Icon name="moon" width="1.15em" height="1.15em" />
+                    <Icon name="moon" width="1.15em" height="1.15em" aria-hidden="true" />
                     <p>Mode // Dark</p>
                 </div>
             </div>
             <div class="light-only">
                 <div class="theme-icon ghost">
-                    <Icon name="sun" width="1.15em" height="1.15em" />
+                    <Icon name="sun" width="1.15em" height="1.15em" aria-hidden="true" />
                     <p>Mode // Light</p>
                 </div>
             </div>
@@ -131,14 +166,14 @@ import Menu from "./reusable/Menu.astro";
             ></div>
             <div class="census-summary" data-census-summary></div>
         </section>
-    </fragment>
+    </div>
 
-    <fragment slot="toggle">
-        <span class="palette-trigger" aria-label="Theme settings">
-            <span class="active-swatch" aria-hidden="true"></span>
-            <Icon name="palette" height="1.25em" width="1.25em" aria-hidden="true" />
+    <Fragment slot="toggle">
+        <span class="palette-trigger" aria-hidden="true">
+            <span class="active-swatch"></span>
+            <Icon name="palette" height="1.25em" width="1.25em" />
         </span>
-    </fragment>
+    </Fragment>
 </Menu>
 
 <style>
@@ -278,16 +313,17 @@ import Menu from "./reusable/Menu.astro";
         font-size: 0.8rem;
     }
 
-    :global(.palette-swatch) {
+    .palette-swatch {
         display: inline-block;
         width: 0.45rem;
         height: 1.05rem;
         border-radius: 0;
         margin-inline-end: 0.75rem;
         flex-shrink: 0;
+        background-color: var(--swatch-color);
     }
 
-    .palettes[data-theme-panel="presets"] :global(.palette-swatch) {
+    .palettes[data-theme-panel="presets"] .palette-swatch {
         width: 0.4rem;
         height: 0.95rem;
         margin-inline-end: 0.5rem;
@@ -295,7 +331,7 @@ import Menu from "./reusable/Menu.astro";
 
     .palettes[data-theme-panel="presets"]
         .custom-palette-item
-        :global(.palette-swatch) {
+        .palette-swatch {
         width: 0.45rem;
         height: 1.05rem;
         margin-inline-end: 0.65rem;
@@ -314,6 +350,11 @@ import Menu from "./reusable/Menu.astro";
 
     .palettes li:hover {
         cursor: pointer;
+        background-color: color-mix(in srgb, var(--swatch-color) 16%, transparent);
+    }
+
+    .palettes li:active {
+        background-color: color-mix(in srgb, var(--swatch-color) 10%, transparent);
     }
 
     .secret-tag {
@@ -477,38 +518,3 @@ import Menu from "./reusable/Menu.astro";
         }
     }
 </style>
-
-<script>
-    document
-        .querySelectorAll<HTMLLIElement>(".palettes li[data-palette]")
-        .forEach((li) => {
-            const palette = li.getAttribute("data-palette");
-            if (!palette) return;
-
-            const color = `var(--${palette}-primary)`;
-            const background = `color-mix(in srgb, ${color} 16%, transparent)`;
-            const accent = `color-mix(in srgb, ${color} 10%, transparent)`;
-
-            const bar = document.createElement("span");
-            bar.className = "palette-swatch";
-            bar.style.backgroundColor = color;
-            li.prepend(bar);
-
-            li.addEventListener(
-                "mouseenter",
-                () => (li.style.backgroundColor = background),
-            );
-            li.addEventListener(
-                "mouseleave",
-                () => (li.style.backgroundColor = ""),
-            );
-            li.addEventListener(
-                "mousedown",
-                () => (li.style.backgroundColor = accent),
-            );
-            li.addEventListener(
-                "mouseup",
-                () => (li.style.backgroundColor = background),
-            );
-        });
-</script>
